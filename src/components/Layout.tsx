@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Atom, Binary } from 'lucide-react';
+import { BookOpen, Atom, Binary, Box } from 'lucide-react';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -9,6 +9,7 @@ interface LayoutProps {
 
 const SIDEBAR_ITEMS = [
     { icon: Binary, label: 'Bit', id: 'bit' },
+    { icon: Box, label: 'Byte', id: 'byte' },
     // { icon: Variable, label: 'Variables', id: 'variables' },
     // { icon: ArrowRightLeft, label: 'Recursion', id: 'recursion' },
     // { icon: Network, label: 'Networking', id: 'networking' },

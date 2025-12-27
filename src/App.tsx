@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Layout } from './components/Layout';
 import { Sparkles } from 'lucide-react';
 import { Bit } from './concepts/Bit';
+import { Byte } from './concepts/Byte';
 
 function App() {
   const [activeConcept, setActiveConcept] = useState<string | null>(null);
@@ -10,6 +11,8 @@ function App() {
     switch (activeConcept) {
       case 'bit':
         return <Bit />;
+      case 'byte':
+        return <Byte />;
       default:
         return (
           <div className="flex flex-col items-center justify-center min-h-[80vh] text-center p-8 space-y-6">
