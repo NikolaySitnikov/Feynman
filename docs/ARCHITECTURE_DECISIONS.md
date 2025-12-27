@@ -30,3 +30,13 @@
 - **Pattern**: Every new concept is a self-contained component in `src/concepts/`.
 - **Integration**: Must be registered in both `src/App.tsx` (Routing) and `src/components/Layout.tsx` (Sidebar).
 - **Interface**: Uses `ConceptContainer` to ensure consistent header, explanation, and experiment sections.
+
+### 2. The "Byte" Concept (`src/concepts/Byte.tsx`)
+
+#### Fixed Array vs. Dynamic List
+- **Decision**: Unlike `Bit.tsx` (dynamic add/remove), `Byte.tsx` uses a fixed 8-item array.
+- **Reason**: A Byte is by definition 8 bits. Allowing 7 or 9 would be conceptually wrong.
+
+#### Interactive Slider
+- **Implementation**: Added a range input (0-255) that reverse-calculates the bits.
+- **Logic**: `(val >> (7 - i)) & 1` used to extract bit values from the decimal number.

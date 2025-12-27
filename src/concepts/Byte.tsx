@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ConceptContainer } from '../components/ConceptContainer';
 import { Power, RotateCcw, BoxSelect, Sliders } from 'lucide-react';
 
-export function Byte() {
+export function Byte({ onNavigate, onBack }: { onNavigate?: (id: string) => void, onBack?: () => void }) {
     // A Byte is fixed at 8 bits. We initialize with 0 (all false).
     const [bits, setBits] = useState<boolean[]>(Array(8).fill(false));
 
@@ -48,11 +48,11 @@ export function Byte() {
                 <div className="text-xl font-bold">= 1 Byte</div>
             </div>
             <p>
-                With 8 switches, we have $2^8 = 256$ possible combinations (0 to 255).
+                With 8 switches, we have 256 possible combinations (2<sup>8</sup>).
                 This "magic number" is enough to store:
             </p>
             <ul className="list-disc list-inside space-y-2 text-gray-300 ml-2">
-                <li>A single letter of waiting text (ASCII)</li>
+                <li>A single letter of written text (ASCII)</li>
                 <li>One channel of a color (Red, Green, or Blue)</li>
                 <li>A sound sample volume level</li>
             </ul>
@@ -150,6 +150,10 @@ export function Byte() {
             title="The Byte"
             explanation={explanation}
             visualization={visualization}
+            hierarchy={["Part 1: Computing Foundations", "1.1 Binary & Hardware"]}
+            prerequisites={[{ label: "Bit", id: "bit" }]}
+            onNavigate={onNavigate}
+            onBack={onBack}
             experiments={[
                 "Slide the slider to 255. Notice what happens to the bits (all ON) and the Hex value (FF).",
                 "Try to make the letter 'A' by toggling switches. Hint: Look for ASCII 65.",

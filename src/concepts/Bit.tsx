@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ConceptContainer } from '../components/ConceptContainer';
 import { Power, Plus, Minus, Lightbulb } from 'lucide-react';
 
-export function Bit() {
+export function Bit({ onNavigate, onBack }: { onNavigate?: (id: string) => void, onBack?: () => void }) {
     const [bits, setBits] = useState<boolean[]>([false, false, false]);
 
     const toggleBit = (index: number) => {
@@ -143,6 +143,10 @@ export function Bit() {
             title="The Bit"
             explanation={explanation}
             visualization={visualization}
+            hierarchy={["Part 1: Computing Foundations", "1.1 Binary & Hardware"]}
+            prerequisites={[]}
+            onNavigate={onNavigate}
+            onBack={onBack}
             experiments={[
                 "Toggle switches to make the decimal value exactly 7.",
                 "Add bits until you have 8 switches. What is the maximum number you can make?",

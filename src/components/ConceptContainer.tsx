@@ -1,27 +1,84 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FlaskConical } from 'lucide-react';
+import { FlaskConical, ArrowLeft, ArrowUpRight } from 'lucide-react';
 
 interface ConceptContainerProps {
     title: string;
     explanation: React.ReactNode;
     visualization: React.ReactNode;
     experiments: string[];
+    hierarchy?: string[];
+    prerequisites?: { label: string; id: string }[];
+    onNavigate?: (id: string) => void;
+    onBack?: () => void;
 }
 
-export function ConceptContainer({ title, explanation, visualization, experiments }: ConceptContainerProps) {
+export function ConceptContainer({
+    title,
+    explanation,
+    visualization,
+    experiments,
+    hierarchy = [],
+    prerequisites = [],
+    onNavigate,
+    onBack
+}: ConceptContainerProps) {
     return (
         <div className="max-w-7xl mx-auto p-6 md:p-10 space-y-8">
             {/* Header */}
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="space-y-2"
+                className="space-y-4"
             >
-                <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-                    {title}
-                </h1>
-                <div className="h-1 w-20 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full" />
+                {/* Back Button */}
+                {onBack && (
+                    <button
+                        onClick={onBack}
+                        className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors mb-2 group"
+                    >
+                        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                        Back
+                    </button>
+                )}
+
+                {/* Hierarchy Breadcrumbs */}
+                {(hierarchy.length > 0 || prerequisites.length > 0) && (
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-mono tracking-widest uppercase text-gray-500">
+                        {hierarchy.map((item, i) => (
+                            <span key={i} className="flex items-center gap-2">
+                                {i > 0 && <span className="text-gray-700">/</span>}
+                                {item}
+                            </span>
+                        ))}
+                        {prerequisites.length > 0 && (
+                            <div className="flex items-center gap-2 ml-auto lg:ml-4 border-l border-white/10 pl-4">
+                                <span>Prereq:</span>
+                                {prerequisites.map(p => (
+                                    <button
+                                        key={p.id}
+                                        onClick={() => onNavigate?.(p.id)}
+                                        disabled={!onNavigate}
+                                        className={`
+                                        flex items-center gap-1 px-1.5 py-0.5 bg-white/5 rounded text-purple-300 border border-purple-500/20
+                                        ${onNavigate ? 'hover:bg-purple-500/20 hover:border-purple-500/40 cursor-pointer transition-colors' : ''}
+                                      `}
+                                    >
+                                        {p.label}
+                                        {onNavigate && <ArrowUpRight className="w-3 h-3 opacity-50" />}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                <div>
+                    <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
+                        {title}
+                    </h1>
+                    <div className="h-1 w-20 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full mt-2" />
+                </div>
             </motion.div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
@@ -43,14 +100,14 @@ export function ConceptContainer({ title, explanation, visualization, experiment
                         transition={{ delay: 0.2 }}
                         className="glass-panel p-1 border-white/10 shadow-2xl shadow-purple-900/20"
                     >
-                        <div className="bg-black/40 rounded-lg overflow-hidden min-h-[400px] relative flex flex-col">
-                            {/* Visualization Toolbar/Header? */}
-                            <div className="absolute top-4 right-4 z-10 px-3 py-1 bg-white/10 backdrop-blur rounded-full text-xs font-mono text-white/50 border border-white/5">
+                        <div className="bg-black/40 rounded-lg overflow-hidden min-h-[500px] relative flex flex-col"> {/* Increased height */}
+                            {/* Visualization Toolbar */}
+                            <div className="absolute top-4 right-4 z-10 px-3 py-1 bg-white/10 backdrop-blur rounded-full text-xs font-mono text-white/50 border border-white/5 shadow-lg">
                                 Interactive
                             </div>
 
                             {/* The Actual Component */}
-                            <div className="flex-1 p-6 flex flex-col justify-center">
+                            <div className="flex-1 p-8 lg:p-12 flex flex-col justify-center"> {/* Increased padding */}
                                 {visualization}
                             </div>
                         </div>

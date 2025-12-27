@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Layout } from './components/Layout';
 import { Sparkles } from 'lucide-react';
 import { Bit } from './concepts/Bit';
@@ -6,13 +6,31 @@ import { Byte } from './concepts/Byte';
 
 function App() {
   const [activeConcept, setActiveConcept] = useState<string | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
+
+  const handleNavigate = (conceptId: string) => {
+    if (activeConcept === conceptId) return;
+    if (activeConcept) {
+      setHistory((prev) => [...prev, activeConcept]);
+    }
+    setActiveConcept(conceptId);
+  };
+
+  const handleBack = () => {
+    if (history.length === 0) return;
+    const newHistory = [...history];
+    const previous = newHistory.pop();
+    setHistory(newHistory);
+    if (previous) setActiveConcept(previous);
+  };
 
   const renderContent = () => {
     switch (activeConcept) {
       case 'bit':
-        return <Bit />;
+        return <Bit onNavigate={handleNavigate} onBack={history.length > 0 ? handleBack : undefined} />;
       case 'byte':
-        return <Byte />;
+        // @ts-ignore: onNavigate/onBack will be added to props in next step
+        return <Byte onNavigate={handleNavigate} onBack={history.length > 0 ? handleBack : undefined} />;
       default:
         return (
           <div className="flex flex-col items-center justify-center min-h-[80vh] text-center p-8 space-y-6">
@@ -42,8 +60,11 @@ function App() {
   };
 
   return (
-    <Layout onSelectConcept={setActiveConcept} activeConcept={activeConcept}>
-      {renderContent()}
+    <Layout onSelectConcept={handleNavigate} activeConcept={activeConcept}>
+      {/* Force re-mount on concept change for clean animation */}
+      <div key={activeConcept} className="h-full">
+        {renderContent()}
+      </div>
     </Layout>
   );
 }
