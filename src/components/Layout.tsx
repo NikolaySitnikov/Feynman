@@ -42,9 +42,41 @@ const CHAPTERS = [
 ];
 
 export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps) {
-    // Default open state
-    const [expandedChapters, setExpandedChapters] = useState<Set<string>>(new Set(["part-1"]));
-    const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["1.1"]));
+    // Determine default open state based on activeConcept
+    const [expandedChapters, setExpandedChapters] = useState<Set<string>>(() => {
+        const defaults = new Set(["part-1"]);
+        if (!activeConcept) return defaults;
+
+        for (const chapter of CHAPTERS) {
+            for (const section of chapter.sections) {
+                if (section.items.some(item => item.id === activeConcept)) {
+                    defaults.add(chapter.id);
+                    return defaults;
+                }
+            }
+        }
+        return defaults;
+    });
+
+    const [expandedSections, setExpandedSections] = useState<Set<string>>(() => {
+        const defaults = new Set(["1.1"]);
+        // If we have an active concept, we want to expand ITS section, not just the default
+        if (!activeConcept) return defaults;
+
+        for (const chapter of CHAPTERS) {
+            for (const section of chapter.sections) {
+                if (section.items.some(item => item.id === activeConcept)) {
+                    // We found the section containing the active concept
+                    // We can choose to ONLY have this one open, or add it to defaults.
+                    // Let's add it to defaults (so 1.1 stays open if user likes, or we can clear defaults).
+                    // User request implies "it shouldn't collapse sections", implying we should ensure the active one is open.
+                    defaults.add(section.id);
+                    return defaults;
+                }
+            }
+        }
+        return defaults;
+    });
 
     const toggleChapter = (chapterId: string) => {
         const next = new Set(expandedChapters);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Layout } from './components/Layout';
 import { Sparkles } from 'lucide-react';
 import { Bit } from './concepts/Bit';
@@ -31,7 +31,18 @@ const CONCEPTS = [
 ];
 
 function App() {
-  const [activeConcept, setActiveConcept] = useState<string | null>(null);
+  const [activeConcept, setActiveConcept] = useState<string | null>(() => {
+    return localStorage.getItem('active_concept');
+  });
+
+  useEffect(() => {
+    if (activeConcept) {
+      localStorage.setItem('active_concept', activeConcept);
+    } else {
+      localStorage.removeItem('active_concept');
+    }
+  }, [activeConcept]);
+
   const [history, setHistory] = useState<string[]>([]);
 
   const handleNavigate = (conceptId: string) => {
