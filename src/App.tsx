@@ -6,6 +6,7 @@ import { Byte } from './concepts/Byte';
 import { BinaryNumbers } from './concepts/BinaryNumbers';
 import { Hexadecimal } from './concepts/Hexadecimal';
 import { TwosComplement } from './concepts/TwosComplement';
+import { Octal } from './concepts/Octal';
 
 // Concept definition for order and metadata
 const CONCEPTS = [
@@ -13,6 +14,7 @@ const CONCEPTS = [
   { id: 'byte', label: 'Byte' },
   { id: 'binary-numbers', label: 'Binary Numbers' },
   { id: 'hexadecimal', label: 'Hexadecimal' },
+  { id: 'octal', label: 'Octal' },
   { id: 'twos-complement', label: "Two's Complement" }
 ];
 
@@ -65,6 +67,8 @@ function App() {
         return <BinaryNumbers {...navProps} />;
       case 'hexadecimal':
         return <Hexadecimal {...navProps} />;
+      case 'octal':
+        return <Octal {...navProps} />;
       case 'twos-complement':
         return <TwosComplement {...navProps} />;
       default:
