@@ -3,7 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ConceptContainer } from '../components/ConceptContainer';
 import { Power, Plus, Minus, Lightbulb } from 'lucide-react';
 
-export function Bit({ onNavigate, onBack }: { onNavigate?: (id: string) => void, onBack?: () => void }) {
+export function Bit({ onNavigate, onBack, prevConcept, nextConcept }: {
+    onNavigate?: (id: string) => void;
+    onBack?: () => void;
+    prevConcept?: { id: string; label: string } | null;
+    nextConcept?: { id: string; label: string } | null;
+}) {
     const [bits, setBits] = useState<boolean[]>([false, false, false]);
 
     const toggleBit = (index: number) => {
@@ -147,6 +152,8 @@ export function Bit({ onNavigate, onBack }: { onNavigate?: (id: string) => void,
             prerequisites={[]}
             onNavigate={onNavigate}
             onBack={onBack}
+            prevConcept={prevConcept}
+            nextConcept={nextConcept}
             onReset={() => setBits([false, false, false])}
             experiments={[
                 "Toggle switches to make the decimal value exactly 7.",

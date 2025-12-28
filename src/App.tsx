@@ -5,6 +5,13 @@ import { Bit } from './concepts/Bit';
 import { Byte } from './concepts/Byte';
 import { BinaryNumbers } from './concepts/BinaryNumbers';
 
+// Concept definition for order and metadata
+const CONCEPTS = [
+  { id: 'bit', label: 'Bit' },
+  { id: 'binary-numbers', label: 'Binary Numbers' },
+  { id: 'byte', label: 'Byte' }
+];
+
 function App() {
   const [activeConcept, setActiveConcept] = useState<string | null>(null);
   const [history, setHistory] = useState<string[]>([]);
@@ -22,18 +29,36 @@ function App() {
     const newHistory = [...history];
     const previous = newHistory.pop();
     setHistory(newHistory);
+    // When going back, we just pop history, we don't need to check CONCEPTS order
     if (previous) setActiveConcept(previous);
   };
 
+  const getAdjacentConcepts = (currentId: string | null) => {
+    if (!currentId) return { prev: null, next: null };
+    const index = CONCEPTS.findIndex(c => c.id === currentId);
+    if (index === -1) return { prev: null, next: null };
+    return {
+      prev: index > 0 ? CONCEPTS[index - 1] : null,
+      next: index < CONCEPTS.length - 1 ? CONCEPTS[index + 1] : null
+    };
+  };
+
   const renderContent = () => {
+    const { prev, next } = getAdjacentConcepts(activeConcept);
+    const navProps = {
+      onNavigate: handleNavigate,
+      onBack: history.length > 0 ? handleBack : undefined,
+      prevConcept: prev,
+      nextConcept: next
+    };
+
     switch (activeConcept) {
       case 'bit':
-        return <Bit onNavigate={handleNavigate} onBack={history.length > 0 ? handleBack : undefined} />;
+        return <Bit {...navProps} />;
       case 'byte':
-        // @ts-ignore: onNavigate/onBack will be added to props in next step
-        return <Byte onNavigate={handleNavigate} onBack={history.length > 0 ? handleBack : undefined} />;
+        return <Byte {...navProps} />;
       case 'binary-numbers':
-        return <BinaryNumbers onNavigate={handleNavigate} onBack={history.length > 0 ? handleBack : undefined} />;
+        return <BinaryNumbers {...navProps} />;
       default:
         return (
           <div className="flex flex-col items-center justify-center min-h-[80vh] text-center p-8 space-y-6">

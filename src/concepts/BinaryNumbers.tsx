@@ -3,7 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ConceptContainer } from '../components/ConceptContainer';
 import { Calculator } from 'lucide-react';
 
-export function BinaryNumbers({ onNavigate, onBack }: { onNavigate?: (id: string) => void, onBack?: () => void }) {
+export function BinaryNumbers({ onNavigate, onBack, prevConcept, nextConcept }: {
+    onNavigate?: (id: string) => void;
+    onBack?: () => void;
+    prevConcept?: { id: string; label: string } | null;
+    nextConcept?: { id: string; label: string } | null;
+}) {
     // We'll use 6 bits to keep the math manageable visualy but complex enough to be interesting (up to 63)
     const [bits, setBits] = useState<boolean[]>([false, false, true, false, true, false]); // Start with 10101 (21)
 
@@ -150,6 +155,8 @@ export function BinaryNumbers({ onNavigate, onBack }: { onNavigate?: (id: string
             prerequisites={[{ label: "Bit", id: "bit" }]}
             onNavigate={onNavigate}
             onBack={onBack}
+            prevConcept={prevConcept}
+            nextConcept={nextConcept}
             onReset={() => setBits([false, false, true, false, true, false])}
             experiments={[
                 `Make the number 21 (16 + 4 + 1). Notice the pattern ${21 === totalValue ? "✅" : ""}`,

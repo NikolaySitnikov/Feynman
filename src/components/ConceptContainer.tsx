@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FlaskConical, ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { FlaskConical, ArrowLeft, ArrowUpRight, RotateCcw } from 'lucide-react';
 
 interface ConceptContainerProps {
     title: string;
@@ -11,6 +11,9 @@ interface ConceptContainerProps {
     prerequisites?: { label: string; id: string }[];
     onNavigate?: (id: string) => void;
     onBack?: () => void;
+    onReset?: () => void;
+    prevConcept?: { id: string; label: string } | null;
+    nextConcept?: { id: string; label: string } | null;
 }
 
 export function ConceptContainer({
@@ -21,10 +24,13 @@ export function ConceptContainer({
     hierarchy = [],
     prerequisites = [],
     onNavigate,
-    onBack
+    onBack,
+    onReset,
+    prevConcept,
+    nextConcept
 }: ConceptContainerProps) {
     return (
-        <div className="max-w-7xl mx-auto p-6 md:p-10 space-y-8">
+        <div className="max-w-7xl mx-auto p-6 md:p-10 space-y-8 pb-20">
             {/* Header */}
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -102,8 +108,19 @@ export function ConceptContainer({
                     >
                         <div className="bg-black/40 rounded-lg overflow-hidden min-h-[500px] relative flex flex-col"> {/* Increased height */}
                             {/* Visualization Toolbar */}
-                            <div className="absolute top-4 right-4 z-10 px-3 py-1 bg-white/10 backdrop-blur rounded-full text-xs font-mono text-white/50 border border-white/5 shadow-lg">
-                                Interactive
+                            <div className="absolute top-4 right-4 z-10 flex gap-2">
+                                {onReset && (
+                                    <button
+                                        onClick={onReset}
+                                        className="p-1.5 bg-white/10 hover:bg-white/20 backdrop-blur rounded-full text-white/50 hover:text-white border border-white/5 shadow-lg transition-colors"
+                                        title="Reset Visualization"
+                                    >
+                                        <RotateCcw className="w-3.5 h-3.5" />
+                                    </button>
+                                )}
+                                <div className="px-3 py-1 bg-white/10 backdrop-blur rounded-full text-xs font-mono text-white/50 border border-white/5 shadow-lg flex items-center">
+                                    Interactive
+                                </div>
                             </div>
 
                             {/* The Actual Component */}
@@ -137,6 +154,50 @@ export function ConceptContainer({
                     </motion.div>
                 </div>
             </div>
+
+            {/* Sequential Navigation Footer */}
+            {(prevConcept || nextConcept) && (
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4 }}
+                    className="flex justify-between items-center pt-8 border-t border-white/5"
+                >
+                    {prevConcept ? (
+                        <button
+                            onClick={() => onNavigate?.(prevConcept.id)}
+                            className="flex items-center gap-3 px-4 py-2 text-gray-400 hover:text-white transition-colors group text-left"
+                        >
+                            <div className="p-2 bg-white/5 rounded-full group-hover:bg-white/10 transition-colors">
+                                <ArrowLeft className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="text-xs uppercase tracking-widest opacity-50">Previous</div>
+                                <div className="font-semibold">{prevConcept.label}</div>
+                            </div>
+                        </button>
+                    ) : (
+                        <div /> /* Spacer */
+                    )}
+
+                    {nextConcept ? (
+                        <button
+                            onClick={() => onNavigate?.(nextConcept.id)}
+                            className="flex items-center gap-3 px-4 py-2 text-gray-400 hover:text-white transition-colors group text-right"
+                        >
+                            <div>
+                                <div className="text-xs uppercase tracking-widest opacity-50">Next</div>
+                                <div className="font-semibold">{nextConcept.label}</div>
+                            </div>
+                            <div className="p-2 bg-white/5 rounded-full group-hover:bg-white/10 transition-colors">
+                                <ArrowLeft className="w-4 h-4 rotate-180" />
+                            </div>
+                        </button>
+                    ) : (
+                        <div />
+                    )}
+                </motion.div>
+            )}
         </div>
     );
 }

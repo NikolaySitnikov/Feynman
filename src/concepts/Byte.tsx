@@ -3,7 +3,12 @@ import { motion } from 'framer-motion';
 import { ConceptContainer } from '../components/ConceptContainer';
 import { Power, RotateCcw, BoxSelect, Sliders } from 'lucide-react';
 
-export function Byte({ onNavigate, onBack }: { onNavigate?: (id: string) => void, onBack?: () => void }) {
+export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
+    onNavigate?: (id: string) => void;
+    onBack?: () => void;
+    prevConcept?: { id: string; label: string } | null;
+    nextConcept?: { id: string; label: string } | null;
+}) {
     // A Byte is fixed at 8 bits. We initialize with 0 (all false).
     const [bits, setBits] = useState<boolean[]>(Array(8).fill(false));
 
@@ -164,6 +169,8 @@ export function Byte({ onNavigate, onBack }: { onNavigate?: (id: string) => void
             prerequisites={[{ label: "Bit", id: "bit" }]}
             onNavigate={onNavigate}
             onBack={onBack}
+            prevConcept={prevConcept}
+            nextConcept={nextConcept}
             onReset={() => setAll(false)}
             experiments={[
                 "Slide the slider to 255. Notice what happens to the bits (all ON) and the Hex value (FF).",
