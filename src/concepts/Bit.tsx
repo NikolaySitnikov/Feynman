@@ -147,6 +147,7 @@ export function Bit({ onNavigate, onBack }: { onNavigate?: (id: string) => void,
             prerequisites={[]}
             onNavigate={onNavigate}
             onBack={onBack}
+            onReset={() => setBits([false, false, false])}
             experiments={[
                 "Toggle switches to make the decimal value exactly 7.",
                 "Add bits until you have 8 switches. What is the maximum number you can make?",

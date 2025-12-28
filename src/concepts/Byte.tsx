@@ -164,6 +164,7 @@ export function Byte({ onNavigate, onBack }: { onNavigate?: (id: string) => void
             prerequisites={[{ label: "Bit", id: "bit" }]}
             onNavigate={onNavigate}
             onBack={onBack}
+            onReset={() => setAll(false)}
             experiments={[
                 "Slide the slider to 255. Notice what happens to the bits (all ON) and the Hex value (FF).",
                 "Try to make the letter 'A' by toggling switches. Hint: Look for ASCII 65.",
