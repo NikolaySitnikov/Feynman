@@ -11,14 +11,24 @@ const CONTROL_CODES: Record<number, string> = {
 export function AsciiTable() {
     const [filter, setFilter] = useState('');
 
-    const rows = Array.from({ length: 128 }, (_, i) => {
+    const rows = Array.from({ length: 256 }, (_, i) => {
         const isControl = (i >= 0 && i <= 31) || i === 127;
-        const displayChar = isControl ? CONTROL_CODES[i] : String.fromCharCode(i);
-        const description = isControl ? 'Control' : 'Printable';
+        const isExtended = i > 127;
+
+        let displayChar = String.fromCharCode(i);
+        if (isControl) displayChar = CONTROL_CODES[i];
+
+        // For Extended ASCII, some might be control chars in ISO-8859-1 (128-159), 
+        // but often browsers render Windows-1252 or similar. 
+        // Let's just display the character as is, but mark description.
+        let description = 'Printable';
+        if (isControl) description = 'Control';
+        if (isExtended) description = 'Extended';
+
         const hex = '0x' + i.toString(16).toUpperCase().padStart(2, '0');
         const bin = i.toString(2).padStart(8, '0');
 
-        return { dec: i, hex, bin, char: displayChar, isControl, description };
+        return { dec: i, hex, bin, char: displayChar, isControl, isExtended, description };
     }).filter(row => {
         if (!filter) return true;
         const search = filter.toLowerCase();
@@ -56,7 +66,7 @@ export function AsciiTable() {
                     {rows.map((row) => (
                         <div
                             key={row.dec}
-                            className={`grid grid-cols-4 gap-2 px-4 py-2 text-sm font-mono transition-colors hover:bg-white/5 ${row.isControl ? 'text-gray-500' : 'text-gray-200'
+                            className={`grid grid-cols-4 gap-2 px-4 py-2 text-sm font-mono transition-colors hover:bg-white/5 ${row.isControl ? 'text-gray-500' : (row.isExtended ? 'text-purple-200' : 'text-gray-200')
                                 }`}
                         >
                             <div className="opacity-70">{row.dec}</div>

@@ -143,6 +143,33 @@ export function ConceptContainer({
                     className="space-y-6 prose prose-invert prose-lg max-w-none text-gray-300/90 leading-relaxed"
                 >
                     {explanation}
+
+                    {/* Resources Section - Moved to Left Column */}
+                    {resources.length > 0 && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.2 }}
+                            className="space-y-4 pt-8 border-t border-white/10"
+                        >
+                            <div className="flex items-center gap-3 text-blue-400 font-semibold">
+                                <BookOpen className="w-5 h-5" />
+                                <h3>Related Resources</h3>
+                            </div>
+                            <div className="space-y-4">
+                                {resources.map((resource, idx) => (
+                                    <div key={idx} className="glass-panel overflow-hidden border-l-4 border-l-blue-500">
+                                        <div className="px-6 py-3 border-b border-white/5 bg-white/5 font-medium text-sm text-blue-200">
+                                            {resource.title}
+                                        </div>
+                                        <div className="bg-black/20">
+                                            {resource.content}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </motion.div>
+                    )}
                 </motion.div>
 
                 {/* Right Column: Interactive Visualization */}
@@ -202,32 +229,7 @@ export function ConceptContainer({
                         </motion.div>
                     )}
 
-                    {/* Resources Section */}
-                    {resources.length > 0 && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.4 }}
-                            className="space-y-4"
-                        >
-                            <div className="flex items-center gap-3 text-blue-400 font-semibold px-2">
-                                <BookOpen className="w-5 h-5" />
-                                <h3>Related Resources</h3>
-                            </div>
-                            <div className="space-y-4">
-                                {resources.map((resource, idx) => (
-                                    <div key={idx} className="glass-panel overflow-hidden border-l-4 border-l-blue-500">
-                                        <div className="px-6 py-3 border-b border-white/5 bg-white/5 font-medium text-sm text-blue-200">
-                                            {resource.title}
-                                        </div>
-                                        <div className="bg-black/20">
-                                            {resource.content}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </motion.div>
-                    )}
+
                 </div>
             </div>
         </div>
