@@ -38,12 +38,12 @@ export function ConceptContainer({
     nextConcept
 }: ConceptContainerProps) {
     return (
-        <div className="max-w-7xl mx-auto p-6 md:p-10 pb-20">
+        <div className="max-w-7xl mx-auto p-6 md:p-10 space-y-8 pb-20">
             {/* Header - Sticky */}
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="sticky top-0 z-20 -mx-6 md:-mx-10 px-6 md:px-10 py-6 mb-8 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-white/5 transition-all"
+                className="sticky top-0 z-20 space-y-4 py-2 backdrop-blur-lg -mx-4 px-4 rounded-xl"
             >
                 {/* Header Row: Back + Breadcrumbs + Nav */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
