@@ -163,7 +163,7 @@ export function BitMasking({ onNavigate, onBack, prevConcept, nextConcept }: {
                 {renderFlagGrid(userFlags, "Current Permissions (User)", true, (id) => setUserFlags(prev => prev ^ (1 << id)))}
 
                 {/* Operator Visual */}
-                <div className="flex items-center justify-center -my-2 opacity-50">
+                <div className="flex items-center justify-center my-4 opacity-50">
                     <div className="bg-white/10 rounded-full p-2">
                         {mode === 'SET' && <span className="text-xl font-bold text-green-400">OR (|)</span>}
                         {mode === 'CLEAR' && <span className="text-xl font-bold text-red-400">AND NOT (& ~)</span>}
