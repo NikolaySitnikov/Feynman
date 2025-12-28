@@ -81,30 +81,86 @@ export function FloatingPoint({ onNavigate, onBack, prevConcept, nextConcept }: 
     }, [bits]);
 
     const explanation = (
-        <div className="space-y-6">
+        <div className="space-y-6 font-light leading-relaxed">
             <p>
-                Integers are great, but how do we store numbers like <code className="text-purple-300">3.14</code> or <code className="text-purple-300">0.000000001</code>?
+                Imagine you have a tiny strip of paper and you need to write down the number <code className="text-purple-300">0.0000000000000001</code>.
+                You'd run out of space writing zeros!
             </p>
             <p>
-                We use <strong>Floating Point</strong> (specifically IEEE 754), which is basically "Scientific Notation" for binary.
+                Physics has solved this with <strong>Scientific Notation</strong> (e.g., <code className="text-blue-300">1.0</code> × 10<sup className="text-green-300">-16</sup>).
+                Computers do the exact same thing, but in <strong>Binary</strong>.
             </p>
-            <div className="bg-white/5 p-4 rounded-lg border border-white/10 font-mono text-center text-sm md:text-base">
-                <span className="text-red-400">Sign</span> × <span className="text-blue-400">1.Mantissa</span> × 2<sup className="text-green-400">(Exponent - 127)</sup>
+            <p>
+                We sacrifice some "perfect accuracy" to handle both <em>massive</em> galaxies and <em>microscopic</em> atoms using the same 32 bits.
+            </p>
+
+            <div className="bg-white/5 p-4 rounded-lg border border-white/10 font-mono text-center text-sm md:text-base my-4">
+                <span className="text-red-400">Sign</span> · <span className="text-blue-400">1.Mantissa</span> · 2<sup className="text-green-400">(Exponent - 127)</sup>
             </div>
-            <ul className="space-y-3 mt-4 text-sm text-gray-300">
-                <li className="flex gap-3">
-                    <span className="text-red-400 font-bold w-12 shrink-0">Sign</span>
-                    <span>1 bit. 0 = Positive, 1 = Negative.</span>
+
+            <ul className="space-y-4 mt-4 text-sm text-gray-300">
+                <li className="flex gap-3 items-start">
+                    <span className="text-red-400 font-bold w-16 shrink-0 pt-1">Sign</span>
+                    <span>Just a switch. <strong className="text-white">+</strong> or <strong className="text-white">-</strong>.</span>
                 </li>
-                <li className="flex gap-3">
-                    <span className="text-green-400 font-bold w-12 shrink-0">Exp</span>
-                    <span>8 bits. The power of 2 window. We subtract 127 ("Bias") so we can represent tiny fractions too.</span>
+                <li className="flex gap-3 items-start">
+                    <span className="text-green-400 font-bold w-16 shrink-0 pt-1">Exponent</span>
+                    <span>
+                        "The Magnitude". This decides <em>where the dot floats</em>.
+                        <br />
+                        <span className="text-white/50 text-xs">
+                            Why minus 127? It lets us use the numbers 0-255 to represent powers from <code className="text-green-300">2^-127</code> (tiny) to <code className="text-green-300">2^128</code> (huge) without needing a second sign bit.
+                        </span>
+                    </span>
                 </li>
-                <li className="flex gap-3">
-                    <span className="text-blue-400 font-bold w-12 shrink-0">Mant</span>
-                    <span>23 bits. The precision part. In normalized mode, there's always an implicit "1." before it.</span>
+                <li className="flex gap-3 items-start">
+                    <span className="text-blue-400 font-bold w-16 shrink-0 pt-1">Mantissa</span>
+                    <span>
+                        "The Precision". This is the actual pattern of digits. Since binary numbers in scientific notation always start with 1 (e.g. 1.01...), we get that "1." for free!
+                    </span>
                 </li>
             </ul>
+
+            <div className="mt-8 pt-6 border-t border-white/10 space-y-6">
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                    <span className="w-1 h-6 bg-purple-500 rounded-full"></span>
+                    Deep Dive
+                </h3>
+
+                <div className="space-y-4">
+                    <div>
+                        <h4 className="font-bold text-green-300 mb-1">Why does Exponent 255 = Infinity?</h4>
+                        <p className="text-sm text-gray-400">
+                            The standard creators reserved the specific value <strong>255</strong> (all 1s) for special cases.
+                            <br />
+                            If the Exponent is 255 and Mantissa is 0, it means <strong>Infinity</strong> (too big to store).
+                            <br />
+                            If the Exponent is 255 and Mantissa is <em>not</em> 0, it means <strong>NaN</strong> (Not a Number, like dividing by zero).
+                        </p>
+                    </div>
+
+                    <div>
+                        <h4 className="font-bold text-blue-300 mb-1">Why exactly 23 bits for Mantissa?</h4>
+                        <p className="text-sm text-gray-400">
+                            It's a compromise! We only have 32 bits total.
+                            <br />
+                            1 bit for Sign + 8 bits for Range (Exponent) left exactly <strong>23 bits</strong> for Precision.
+                            <br />
+                            If we wanted more precision, we'd need a "Double" (64-bit), which gives 52 bits for the mantissa.
+                        </p>
+                    </div>
+
+                    <div>
+                        <h4 className="font-bold text-orange-300 mb-1">What is the limit of precision?</h4>
+                        <p className="text-sm text-gray-400">
+                            Single precision gives you about <strong>7 decimal digits</strong> of accuracy.
+                            <br />
+                            This is why <code className="bg-white/10 px-1 rounded text-xs">0.1 + 0.2 != 0.3</code> in many languages!
+                            The computer physically cannot represent <code className="bg-white/10 px-1 rounded text-xs">0.1</code> perfectly with just 23 bits.
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 
