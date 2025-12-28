@@ -8,6 +8,7 @@ import { Hexadecimal } from './concepts/Hexadecimal';
 import { TwosComplement } from './concepts/TwosComplement';
 import { Octal } from './concepts/Octal';
 import { FloatingPoint } from './concepts/FloatingPoint';
+import { BitwiseOperations } from './concepts/BitwiseOperations';
 
 // Concept definition for order and metadata
 const CONCEPTS = [
@@ -17,7 +18,8 @@ const CONCEPTS = [
   { id: 'hexadecimal', label: 'Hexadecimal' },
   { id: 'octal', label: 'Octal' },
   { id: 'twos-complement', label: "Two's Complement" },
-  { id: 'floating-point', label: "Floating Point" }
+  { id: 'floating-point', label: "Floating Point" },
+  { id: 'bitwise-operations', label: "Bitwise Operations" }
 ];
 
 function App() {
@@ -75,6 +77,8 @@ function App() {
         return <TwosComplement {...navProps} />;
       case 'floating-point':
         return <FloatingPoint {...navProps} />;
+      case 'bitwise-operations':
+        return <BitwiseOperations {...navProps} />;
       default:
         return (
           <div className="flex flex-col items-center justify-center min-h-[80vh] text-center p-8 space-y-6">

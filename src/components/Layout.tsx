@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, BrainCircuit, Binary, Box, Calculator, ChevronRight, ChevronDown, Hash, ArrowRightLeft, Octagon, Waves } from 'lucide-react';
+import { BookOpen, BrainCircuit, Binary, Box, Calculator, ChevronRight, ChevronDown, Hash, ArrowRightLeft, Octagon, Waves, Cpu } from 'lucide-react';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -23,7 +23,8 @@ const CHAPTERS = [
                     { icon: Hash, label: "Hexadecimal", id: "hexadecimal" },
                     { icon: Octagon, label: "Octal", id: "octal" },
                     { icon: ArrowRightLeft, label: "Two's Complement", id: "twos-complement" },
-                    { icon: Waves, label: "Floating Point", id: "floating-point" }
+                    { icon: Waves, label: "Floating Point", id: "floating-point" },
+                    { icon: Cpu, label: "Bitwise Operations", id: "bitwise-operations" }
                 ]
             }
         ]
