@@ -145,7 +145,7 @@ export function Bit({ onNavigate, onBack, prevConcept, nextConcept }: {
 
     return (
         <ConceptContainer
-            title="The Bit"
+            title="Bit"
             explanation={explanation}
             visualization={visualization}
             hierarchy={["Part 1: Computing Foundations", "1.1 Binary & Hardware Basics"]}

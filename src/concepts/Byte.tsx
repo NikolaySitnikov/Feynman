@@ -148,7 +148,7 @@ export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
 
     return (
         <ConceptContainer
-            title="The Byte"
+            title="Byte"
             explanation={explanation}
             visualization={visualization}
             hierarchy={["Part 1: Computing Foundations", "1.1 Binary & Hardware Basics"]}

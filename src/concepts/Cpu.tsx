@@ -251,7 +251,7 @@ export function Cpu({ onNavigate, onBack, prevConcept, nextConcept }: {
 
     return (
         <ConceptContainer
-            title="The CPU"
+            title="CPU"
             explanation={explanation}
             visualization={visualization}
             hierarchy={["Part 1: Computing Foundations", "1.2 Computer Architecture"]}
