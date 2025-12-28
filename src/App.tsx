@@ -5,13 +5,15 @@ import { Bit } from './concepts/Bit';
 import { Byte } from './concepts/Byte';
 import { BinaryNumbers } from './concepts/BinaryNumbers';
 import { Hexadecimal } from './concepts/Hexadecimal';
+import { TwosComplement } from './concepts/TwosComplement';
 
 // Concept definition for order and metadata
 const CONCEPTS = [
   { id: 'bit', label: 'Bit' },
   { id: 'byte', label: 'Byte' },
   { id: 'binary-numbers', label: 'Binary Numbers' },
-  { id: 'hexadecimal', label: 'Hexadecimal' }
+  { id: 'hexadecimal', label: 'Hexadecimal' },
+  { id: 'twos-complement', label: "Two's Complement" }
 ];
 
 function App() {
@@ -63,6 +65,8 @@ function App() {
         return <BinaryNumbers {...navProps} />;
       case 'hexadecimal':
         return <Hexadecimal {...navProps} />;
+      case 'twos-complement':
+        return <TwosComplement {...navProps} />;
       default:
         return (
           <div className="flex flex-col items-center justify-center min-h-[80vh] text-center p-8 space-y-6">

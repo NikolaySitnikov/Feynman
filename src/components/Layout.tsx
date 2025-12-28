@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Atom, Binary, Box, Calculator, ChevronRight, ChevronDown, Hash } from 'lucide-react';
+import { BookOpen, Atom, Binary, Box, Calculator, ChevronRight, ChevronDown, Hash, Minus } from 'lucide-react';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -20,7 +20,8 @@ const CHAPTERS = [
                     { icon: Binary, label: "Bit", id: "bit" },
                     { icon: Box, label: "Byte", id: "byte" },
                     { icon: Calculator, label: "Binary Numbers", id: "binary-numbers" },
-                    { icon: Hash, label: "Hexadecimal", id: "hexadecimal" }
+                    { icon: Hash, label: "Hexadecimal", id: "hexadecimal" },
+                    { icon: Minus, label: "Two's Complement", id: "twos-complement" }
                 ]
             }
         ]
