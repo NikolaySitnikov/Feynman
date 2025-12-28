@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Atom, Binary, Box, Calculator, ChevronRight, ChevronDown, Hash, Minus } from 'lucide-react';
+import { BookOpen, BrainCircuit, Binary, Box, Calculator, ChevronRight, ChevronDown, Hash, ArrowRightLeft } from 'lucide-react';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -21,7 +21,7 @@ const CHAPTERS = [
                     { icon: Box, label: "Byte", id: "byte" },
                     { icon: Calculator, label: "Binary Numbers", id: "binary-numbers" },
                     { icon: Hash, label: "Hexadecimal", id: "hexadecimal" },
-                    { icon: Minus, label: "Two's Complement", id: "twos-complement" }
+                    { icon: ArrowRightLeft, label: "Two's Complement", id: "twos-complement" }
                 ]
             }
         ]
@@ -66,7 +66,7 @@ export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps
                 <aside className="w-64 hidden md:flex flex-col border-r border-white/5 bg-black/20 backdrop-blur-xl shrink-0">
                     <div className="p-6 border-b border-white/5 cursor-pointer" onClick={() => onSelectConcept('')}>
                         <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-blue-400 flex items-center gap-2">
-                            <Atom className="w-6 h-6 text-purple-400" />
+                            <BrainCircuit className="w-6 h-6 text-purple-400" />
                             Feynman
                         </h1>
                     </div>
