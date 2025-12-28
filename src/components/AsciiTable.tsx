@@ -8,6 +8,14 @@ const CONTROL_CODES: Record<number, string> = {
     127: 'DEL'
 };
 
+// Windows-1252 (CP1252) mapping for 128-159 range to replace C1 Controls
+const WINDOWS_1252: Record<number, string> = {
+    128: '€', 129: '', 130: '‚', 131: 'ƒ', 132: '„', 133: '…', 134: '†', 135: '‡',
+    136: 'ˆ', 137: '‰', 138: 'Š', 139: '‹', 140: 'Œ', 141: '', 142: 'Ž', 143: '',
+    144: '', 145: '‘', 146: '’', 147: '“', 148: '”', 149: '•', 150: '–', 151: '—',
+    152: '˜', 153: '™', 154: 'š', 155: '›', 156: 'œ', 157: '', 158: 'ž', 159: 'Ÿ'
+};
+
 export function AsciiTable() {
     const [filter, setFilter] = useState('');
 
@@ -18,12 +26,17 @@ export function AsciiTable() {
         let displayChar = String.fromCharCode(i);
         if (isControl) displayChar = CONTROL_CODES[i];
 
+        // Handle Windows-1252 range (128-159) where ISO-8859-1 has controls
+        if (i >= 128 && i <= 159) {
+            displayChar = WINDOWS_1252[i] || ''; // Empty string for unused slots like 129
+        }
+
         // For Extended ASCII, some might be control chars in ISO-8859-1 (128-159), 
         // but often browsers render Windows-1252 or similar. 
         // Let's just display the character as is, but mark description.
         let description = 'Printable';
         if (isControl) description = 'Control';
-        if (isExtended) description = 'Extended';
+        if (isExtended) description = 'Extended (Win-1252)';
 
         const hex = '0x' + i.toString(16).toUpperCase().padStart(2, '0');
         const bin = i.toString(2).padStart(8, '0');
