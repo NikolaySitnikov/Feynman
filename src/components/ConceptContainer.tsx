@@ -37,47 +37,87 @@ export function ConceptContainer({
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-4"
             >
-                {/* Back Button */}
-                {onBack && (
-                    <button
-                        onClick={onBack}
-                        className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors mb-2 group"
-                    >
-                        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                        Back
-                    </button>
-                )}
+                {/* Header Row: Back + Breadcrumbs + Nav */}
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div className="space-y-4">
+                        {/* Back Button */}
+                        {onBack && (
+                            <button
+                                onClick={onBack}
+                                className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors group"
+                            >
+                                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                                Back
+                            </button>
+                        )}
 
-                {/* Hierarchy Breadcrumbs */}
-                {(hierarchy.length > 0 || prerequisites.length > 0) && (
-                    <div className="flex flex-wrap items-center gap-4 text-xs font-mono tracking-widest uppercase text-gray-500">
-                        {hierarchy.map((item, i) => (
-                            <span key={i} className="flex items-center gap-2">
-                                {i > 0 && <span className="text-gray-700">/</span>}
-                                {item}
-                            </span>
-                        ))}
-                        {prerequisites.length > 0 && (
-                            <div className="flex items-center gap-2 ml-auto lg:ml-4 border-l border-white/10 pl-4">
-                                <span>Prereq:</span>
-                                {prerequisites.map(p => (
-                                    <button
-                                        key={p.id}
-                                        onClick={() => onNavigate?.(p.id)}
-                                        disabled={!onNavigate}
-                                        className={`
-                                        flex items-center gap-1 px-1.5 py-0.5 bg-white/5 rounded text-purple-300 border border-purple-500/20
-                                        ${onNavigate ? 'hover:bg-purple-500/20 hover:border-purple-500/40 cursor-pointer transition-colors' : ''}
-                                      `}
-                                    >
-                                        {p.label}
-                                        {onNavigate && <ArrowUpRight className="w-3 h-3 opacity-50" />}
-                                    </button>
+                        {/* Hierarchy Breadcrumbs */}
+                        {(hierarchy.length > 0 || prerequisites.length > 0) && (
+                            <div className="flex flex-wrap items-center gap-4 text-xs font-mono tracking-widest uppercase text-gray-500">
+                                {hierarchy.map((item, i) => (
+                                    <span key={i} className="flex items-center gap-2">
+                                        {i > 0 && <span className="text-gray-700">/</span>}
+                                        {item}
+                                    </span>
                                 ))}
+                                {prerequisites.length > 0 && (
+                                    <div className="flex items-center gap-2 border-l border-white/10 pl-4">
+                                        <span>Prereq:</span>
+                                        {prerequisites.map(p => (
+                                            <button
+                                                key={p.id}
+                                                onClick={() => onNavigate?.(p.id)}
+                                                disabled={!onNavigate}
+                                                className={`
+                                                flex items-center gap-1 px-1.5 py-0.5 bg-white/5 rounded text-purple-300 border border-purple-500/20
+                                                ${onNavigate ? 'hover:bg-purple-500/20 hover:border-purple-500/40 cursor-pointer transition-colors' : ''}
+                                            `}
+                                            >
+                                                {p.label}
+                                                {onNavigate && <ArrowUpRight className="w-3 h-3 opacity-50" />}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         )}
                     </div>
-                )}
+
+                    {/* Top Navigation Control */}
+                    {(prevConcept || nextConcept) && (
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => prevConcept && onNavigate?.(prevConcept.id)}
+                                disabled={!prevConcept}
+                                className={`
+                                    flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all
+                                    ${prevConcept
+                                        ? 'bg-white/5 border-white/10 text-gray-300 hover:text-white hover:bg-white/10 hover:border-white/20 cursor-pointer'
+                                        : 'opacity-30 border-transparent cursor-not-allowed text-gray-600'}
+                                `}
+                                title={prevConcept ? `Previous: ${prevConcept.label}` : 'No previous concept'}
+                            >
+                                <ArrowLeft className="w-4 h-4" />
+                                <span className="text-sm font-medium hidden sm:inline">Prev</span>
+                            </button>
+
+                            <button
+                                onClick={() => nextConcept && onNavigate?.(nextConcept.id)}
+                                disabled={!nextConcept}
+                                className={`
+                                    flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all
+                                    ${nextConcept
+                                        ? 'bg-white/5 border-white/10 text-gray-300 hover:text-white hover:bg-white/10 hover:border-white/20 cursor-pointer'
+                                        : 'opacity-30 border-transparent cursor-not-allowed text-gray-600'}
+                                `}
+                                title={nextConcept ? `Next: ${nextConcept.label}` : 'No next concept'}
+                            >
+                                <span className="text-sm font-medium hidden sm:inline">Next</span>
+                                <ArrowLeft className="w-4 h-4 rotate-180" />
+                            </button>
+                        </div>
+                    )}
+                </div>
 
                 <div>
                     <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
@@ -106,9 +146,9 @@ export function ConceptContainer({
                         transition={{ delay: 0.2 }}
                         className="glass-panel p-1 border-white/10 shadow-2xl shadow-purple-900/20"
                     >
-                        <div className="bg-black/40 rounded-lg overflow-hidden min-h-[500px] relative flex flex-col"> {/* Increased height */}
-                            {/* Visualization Toolbar */}
-                            <div className="absolute top-4 right-4 z-10 flex gap-2">
+                        <div className="bg-black/40 rounded-lg overflow-hidden min-h-[500px] flex flex-col">
+                            {/* Visualization Toolbar (Static Header) */}
+                            <div className="flex items-center justify-end gap-2 p-4 border-b border-white/5 bg-white/5">
                                 {onReset && (
                                     <button
                                         onClick={onReset}
@@ -124,7 +164,7 @@ export function ConceptContainer({
                             </div>
 
                             {/* The Actual Component */}
-                            <div className="flex-1 p-8 lg:p-12 flex flex-col justify-center"> {/* Increased padding */}
+                            <div className="flex-1 p-8 lg:p-12 flex flex-col justify-center relative">
                                 {visualization}
                             </div>
                         </div>
@@ -154,50 +194,6 @@ export function ConceptContainer({
                     </motion.div>
                 </div>
             </div>
-
-            {/* Sequential Navigation Footer */}
-            {(prevConcept || nextConcept) && (
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 }}
-                    className="flex justify-between items-center pt-8 border-t border-white/5"
-                >
-                    {prevConcept ? (
-                        <button
-                            onClick={() => onNavigate?.(prevConcept.id)}
-                            className="flex items-center gap-3 px-4 py-2 text-gray-400 hover:text-white transition-colors group text-left"
-                        >
-                            <div className="p-2 bg-white/5 rounded-full group-hover:bg-white/10 transition-colors">
-                                <ArrowLeft className="w-4 h-4" />
-                            </div>
-                            <div>
-                                <div className="text-xs uppercase tracking-widest opacity-50">Previous</div>
-                                <div className="font-semibold">{prevConcept.label}</div>
-                            </div>
-                        </button>
-                    ) : (
-                        <div /> /* Spacer */
-                    )}
-
-                    {nextConcept ? (
-                        <button
-                            onClick={() => onNavigate?.(nextConcept.id)}
-                            className="flex items-center gap-3 px-4 py-2 text-gray-400 hover:text-white transition-colors group text-right"
-                        >
-                            <div>
-                                <div className="text-xs uppercase tracking-widest opacity-50">Next</div>
-                                <div className="font-semibold">{nextConcept.label}</div>
-                            </div>
-                            <div className="p-2 bg-white/5 rounded-full group-hover:bg-white/10 transition-colors">
-                                <ArrowLeft className="w-4 h-4 rotate-180" />
-                            </div>
-                        </button>
-                    ) : (
-                        <div />
-                    )}
-                </motion.div>
-            )}
         </div>
     );
 }

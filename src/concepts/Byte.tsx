@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ConceptContainer } from '../components/ConceptContainer';
-import { Power, RotateCcw, BoxSelect, Sliders } from 'lucide-react';
+import { Power, Sliders } from 'lucide-react';
 
 export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
     onNavigate?: (id: string) => void;
@@ -82,10 +82,10 @@ export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
         <div className="flex flex-col items-center justify-center h-full gap-10">
 
             {/* Readouts Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+            <div className="flex flex-wrap items-center justify-center gap-4 w-full">
                 <Readout label="Decimal" value={decimalValue} color="text-purple-400" />
                 <Readout label="Hex" value={`0x${hexValue}`} color="text-blue-400" />
-                <Readout label="Binary" value={binaryString} color="text-green-400" font="text-xs" />
+                <Readout label="Binary" value={binaryString} color="text-green-400" font="text-lg" wide={true} />
                 <Readout label="ASCII" value={asciiChar} color="text-orange-400" />
             </div>
 
@@ -140,21 +140,6 @@ export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
                         className="w-full accent-purple-500 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer"
                     />
                 </div>
-
-                <button
-                    onClick={() => setAll(true)}
-                    className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full transition-colors text-gray-400 hover:text-white"
-                    title="Set All"
-                >
-                    <BoxSelect className="w-5 h-5" />
-                </button>
-                <button
-                    onClick={() => setAll(false)}
-                    className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full transition-colors text-gray-400 hover:text-white"
-                    title="Clear All"
-                >
-                    <RotateCcw className="w-5 h-5" />
-                </button>
             </div>
 
         </div>
@@ -181,10 +166,10 @@ export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
     );
 }
 
-function Readout({ label, value, color, font = "text-2xl" }: { label: string, value: string | number, color: string, font?: string }) {
+function Readout({ label, value, color, font = "text-2xl", wide = false }: { label: string, value: string | number, color: string, font?: string, wide?: boolean }) {
     return (
-        <div className="bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col items-center justify-center min-w-[80px]">
-            <div className={`font-mono font-bold ${color} ${value.toString().length > 2 ? 'text-lg' : font} truncate max-w-full transition-all`}>
+        <div className={`bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col items-center justify-center ${wide ? 'min-w-[140px]' : 'min-w-[80px]'}`}>
+            <div className={`font-mono font-bold ${color} ${font} max-w-full transition-all text-center leading-tight whitespace-nowrap`}>
                 {value}
             </div>
             <div className="text-[10px] uppercase tracking-widest text-gray-500 mt-1">{label}</div>
