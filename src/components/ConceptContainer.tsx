@@ -38,17 +38,17 @@ export function ConceptContainer({
     nextConcept
 }: ConceptContainerProps) {
     return (
-        <div className="max-w-7xl mx-auto p-6 md:p-10 space-y-8 pb-20">
-            {/* Header */}
+        <div className="max-w-7xl mx-auto p-6 md:p-10 pb-20">
+            {/* Header - Sticky */}
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="space-y-4"
+                className="sticky top-0 z-20 -mx-6 md:-mx-10 px-6 md:px-10 py-6 mb-8 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-white/5 transition-all"
             >
                 {/* Header Row: Back + Breadcrumbs + Nav */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div className="space-y-4">
-                        {/* Back Button - Always rendered to preserve layout height */}
+                        {/* Back Button */}
                         <button
                             onClick={onBack}
                             disabled={!onBack}
@@ -132,7 +132,7 @@ export function ConceptContainer({
                     )}
                 </div>
 
-                <div>
+                <div className="mt-4">
                     <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
                         {title}
                     </h1>
@@ -196,8 +196,8 @@ export function ConceptContainer({
                                 {deepDive.sections.map((section, idx) => (
                                     <div key={idx}>
                                         <h4 className={`font-bold mb-1 ${idx % 3 === 0 ? 'text-green-300' :
-                                                idx % 3 === 1 ? 'text-blue-300' :
-                                                    'text-orange-300'
+                                            idx % 3 === 1 ? 'text-blue-300' :
+                                                'text-orange-300'
                                             }`}>
                                             {section.title}
                                         </h4>
