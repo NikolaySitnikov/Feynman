@@ -85,7 +85,7 @@ export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
             <div className="flex flex-wrap items-stretch justify-center gap-4 w-full">
                 <Readout label="Decimal" value={decimalValue} color="text-purple-400" />
                 <Readout label="Hex" value={`0x${hexValue}`} color="text-blue-400" />
-                <Readout label="Binary" value={binaryString} color="text-green-400" font="text-lg" wide={true} />
+                <Readout label="Binary" value={binaryString} color="text-green-400" wide={true} />
                 <Readout label="ASCII" value={asciiChar} color="text-orange-400" />
             </div>
 
