@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Atom, Binary, Box } from 'lucide-react';
+import { BookOpen, Atom, Binary, Box, Calculator } from 'lucide-react';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -13,6 +13,7 @@ const SIDEBAR_GROUPS = [
         items: [
             { label: "1.1 Binary & Hardware", isHeader: true, id: "header-1.1" },
             { icon: Binary, label: "Bit", id: "bit" },
+            { icon: Calculator, label: "Binary Numbers", id: "binary-numbers" },
             { icon: Box, label: "Byte", id: "byte" }
         ]
     }

@@ -29,9 +29,19 @@ export function Byte({ onNavigate, onBack }: { onNavigate?: (id: string) => void
     const binaryString = bits.map(b => b ? '1' : '0').join('');
 
     // ASCII char: only printable range (32-126) helps visuals, otherwise show dot or code
-    const asciiChar = (decimalValue >= 32 && decimalValue <= 126)
-        ? String.fromCharCode(decimalValue)
-        : (decimalValue === 10 ? '\\n' : '.');
+    let asciiChar = '.';
+    if (decimalValue >= 32 && decimalValue <= 126) {
+        asciiChar = String.fromCharCode(decimalValue);
+    } else {
+        const controlCodes = [
+            'NUL', 'SOH', 'STX', 'ETX', 'EOT', 'ENQ', 'ACK', 'BEL', 'BS', 'HT',
+            'LF', 'VT', 'FF', 'CR', 'SO', 'SI', 'DLE', 'DC1', 'DC2', 'DC3',
+            'DC4', 'NAK', 'SYN', 'ETB', 'CAN', 'EM', 'SUB', 'ESC', 'FS', 'GS',
+            'RS', 'US'
+        ];
+        if (decimalValue < 32) asciiChar = controlCodes[decimalValue];
+        if (decimalValue === 127) asciiChar = 'DEL';
+    }
 
     const explanation = (
         <div className="space-y-6">
@@ -166,7 +176,7 @@ export function Byte({ onNavigate, onBack }: { onNavigate?: (id: string) => void
 function Readout({ label, value, color, font = "text-2xl" }: { label: string, value: string | number, color: string, font?: string }) {
     return (
         <div className="bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col items-center justify-center min-w-[80px]">
-            <div className={`font-mono font-bold ${color} ${font} truncate max-w-full`}>
+            <div className={`font-mono font-bold ${color} ${value.toString().length > 2 ? 'text-lg' : font} truncate max-w-full transition-all`}>
                 {value}
             </div>
             <div className="text-[10px] uppercase tracking-widest text-gray-500 mt-1">{label}</div>

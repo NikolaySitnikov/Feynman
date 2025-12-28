@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Layout } from './components/Layout';
 import { Sparkles } from 'lucide-react';
 import { Bit } from './concepts/Bit';
 import { Byte } from './concepts/Byte';
+import { BinaryNumbers } from './concepts/BinaryNumbers';
 
 function App() {
   const [activeConcept, setActiveConcept] = useState<string | null>(null);
@@ -31,6 +32,8 @@ function App() {
       case 'byte':
         // @ts-ignore: onNavigate/onBack will be added to props in next step
         return <Byte onNavigate={handleNavigate} onBack={history.length > 0 ? handleBack : undefined} />;
+      case 'binary-numbers':
+        return <BinaryNumbers onNavigate={handleNavigate} onBack={history.length > 0 ? handleBack : undefined} />;
       default:
         return (
           <div className="flex flex-col items-center justify-center min-h-[80vh] text-center p-8 space-y-6">
