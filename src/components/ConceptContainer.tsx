@@ -149,7 +149,7 @@ export function ConceptContainer({
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: 0.2 }}
-                        className="glass-panel p-1 border-white/10 shadow-2xl shadow-purple-900/20"
+                        className="glass-panel p-1 border-white/10"
                     >
                         <div className="bg-black/40 rounded-lg overflow-hidden min-h-[500px] flex flex-col">
                             {/* Visualization Toolbar (Static Header) */}

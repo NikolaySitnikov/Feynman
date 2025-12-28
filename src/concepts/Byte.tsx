@@ -81,8 +81,8 @@ export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
     const visualization = (
         <div className="flex flex-col items-center justify-center h-full gap-10">
 
-            {/* Readouts Grid */}
-            <div className="flex flex-wrap items-center justify-center gap-4 w-full">
+            {/* Readout Grid */}
+            <div className="flex flex-wrap items-stretch justify-center gap-4 w-full">
                 <Readout label="Decimal" value={decimalValue} color="text-purple-400" />
                 <Readout label="Hex" value={`0x${hexValue}`} color="text-blue-400" />
                 <Readout label="Binary" value={binaryString} color="text-green-400" font="text-lg" wide={true} />
@@ -168,7 +168,7 @@ export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
 
 function Readout({ label, value, color, font = "text-2xl", wide = false }: { label: string, value: string | number, color: string, font?: string, wide?: boolean }) {
     return (
-        <div className={`bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col items-center justify-center ${wide ? 'min-w-[140px]' : 'min-w-[80px]'}`}>
+        <div className={`bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col items-center justify-between ${wide ? 'min-w-[140px]' : 'min-w-[80px]'}`}>
             <div className={`font-mono font-bold ${color} ${font} max-w-full transition-all text-center leading-tight whitespace-nowrap`}>
                 {value}
             </div>
