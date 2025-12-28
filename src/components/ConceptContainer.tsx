@@ -8,6 +8,11 @@ interface ConceptContainerProps {
     visualization: React.ReactNode;
     experiments: string[];
     resources?: { title: string; content: React.ReactNode }[];
+    deepDive?: {
+        title: string;
+        description?: string;
+        sections: { title: string; content: React.ReactNode }[];
+    };
     hierarchy?: string[];
     prerequisites?: { label: string; id: string }[];
     onNavigate?: (id: string) => void;
@@ -23,6 +28,7 @@ export function ConceptContainer({
     visualization,
     experiments,
     resources = [],
+    deepDive,
     hierarchy = [],
     prerequisites = [],
     onNavigate,
@@ -144,7 +150,7 @@ export function ConceptContainer({
                 >
                     {explanation}
 
-                    {/* Resources Section - Moved to Left Column */}
+                    {/* Resources Section */}
                     {resources.length > 0 && (
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
@@ -154,16 +160,49 @@ export function ConceptContainer({
                         >
                             <div className="flex items-center gap-3 text-blue-400 font-semibold">
                                 <BookOpen className="w-5 h-5" />
-                                <h3>Related Resources</h3>
+                                <h3 className="m-0 text-lg">Related Resources</h3>
                             </div>
-                            <div className="space-y-4">
+                            <div className="space-y-4 not-prose">
                                 {resources.map((resource, idx) => (
                                     <div key={idx} className="glass-panel overflow-hidden border-l-4 border-l-blue-500">
                                         <div className="px-6 py-3 border-b border-white/5 bg-white/5 font-medium text-sm text-blue-200">
                                             {resource.title}
                                         </div>
-                                        <div className="bg-black/20">
+                                        <div className="bg-black/20 p-4 text-sm">
                                             {resource.content}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </motion.div>
+                    )}
+
+                    {/* Deep Dive Section */}
+                    {deepDive && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.3 }}
+                            className="space-y-4 pt-8 border-t border-white/10"
+                        >
+                            <div className="flex items-center gap-3 text-white font-bold">
+                                <span className="w-1 h-6 bg-purple-500 rounded-full"></span>
+                                <h3 className="m-0 text-lg">{deepDive.title}</h3>
+                            </div>
+                            {deepDive.description && (
+                                <p className="text-gray-400 text-sm">{deepDive.description}</p>
+                            )}
+                            <div className="space-y-6 not-prose">
+                                {deepDive.sections.map((section, idx) => (
+                                    <div key={idx}>
+                                        <h4 className={`font-bold mb-1 ${idx % 3 === 0 ? 'text-green-300' :
+                                                idx % 3 === 1 ? 'text-blue-300' :
+                                                    'text-orange-300'
+                                            }`}>
+                                            {section.title}
+                                        </h4>
+                                        <div className="text-sm text-gray-400">
+                                            {section.content}
                                         </div>
                                     </div>
                                 ))}

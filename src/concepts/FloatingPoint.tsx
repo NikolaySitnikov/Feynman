@@ -120,49 +120,49 @@ export function FloatingPoint({ onNavigate, onBack, prevConcept, nextConcept }: 
                     </span>
                 </li>
             </ul>
-
-            <div className="mt-8 pt-6 border-t border-white/10 space-y-6">
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    <span className="w-1 h-6 bg-purple-500 rounded-full"></span>
-                    Deep Dive
-                </h3>
-
-                <div className="space-y-4">
-                    <div>
-                        <h4 className="font-bold text-green-300 mb-1">Why does Exponent 255 = Infinity?</h4>
-                        <p className="text-sm text-gray-400">
-                            The standard creators reserved the specific value <strong>255</strong> (all 1s) for special cases.
-                            <br />
-                            If the Exponent is 255 and Mantissa is 0, it means <strong>Infinity</strong> (too big to store).
-                            <br />
-                            If the Exponent is 255 and Mantissa is <em>not</em> 0, it means <strong>NaN</strong> (Not a Number, like dividing by zero).
-                        </p>
-                    </div>
-
-                    <div>
-                        <h4 className="font-bold text-blue-300 mb-1">Why exactly 23 bits for Mantissa?</h4>
-                        <p className="text-sm text-gray-400">
-                            It's a compromise! We only have 32 bits total.
-                            <br />
-                            1 bit for Sign + 8 bits for Range (Exponent) left exactly <strong>23 bits</strong> for Precision.
-                            <br />
-                            If we wanted more precision, we'd need a "Double" (64-bit), which gives 52 bits for the mantissa.
-                        </p>
-                    </div>
-
-                    <div>
-                        <h4 className="font-bold text-orange-300 mb-1">What is the limit of precision?</h4>
-                        <p className="text-sm text-gray-400">
-                            Single precision gives you about <strong>7 decimal digits</strong> of accuracy.
-                            <br />
-                            This is why <code className="bg-white/10 px-1 rounded text-xs">0.1 + 0.2 != 0.3</code> in many languages!
-                            The computer physically cannot represent <code className="bg-white/10 px-1 rounded text-xs">0.1</code> perfectly with just 23 bits.
-                        </p>
-                    </div>
-                </div>
-            </div>
         </div>
     );
+
+    const deepDiveContent = {
+        title: "Deep Dive",
+        sections: [
+            {
+                title: "Why does Exponent 255 = Infinity?",
+                content: (
+                    <p>
+                        The standard creators reserved the specific value <strong>255</strong> (all 1s) for special cases.
+                        <br />
+                        If the Exponent is 255 and Mantissa is 0, it means <strong>Infinity</strong> (too big to store).
+                        <br />
+                        If the Exponent is 255 and Mantissa is <em>not</em> 0, it means <strong>NaN</strong> (Not a Number, like dividing by zero).
+                    </p>
+                )
+            },
+            {
+                title: "Why exactly 23 bits for Mantissa?",
+                content: (
+                    <p>
+                        It's a compromise! We only have 32 bits total.
+                        <br />
+                        1 bit for Sign + 8 bits for Range (Exponent) left exactly <strong>23 bits</strong> for Precision.
+                        <br />
+                        If we wanted more precision, we'd need a "Double" (64-bit), which gives 52 bits for the mantissa.
+                    </p>
+                )
+            },
+            {
+                title: "What is the limit of precision?",
+                content: (
+                    <p>
+                        Single precision gives you about <strong>7 decimal digits</strong> of accuracy.
+                        <br />
+                        This is why <code className="bg-white/10 px-1 rounded text-xs">0.1 + 0.2 != 0.3</code> in many languages!
+                        The computer physically cannot represent <code className="bg-white/10 px-1 rounded text-xs">0.1</code> perfectly with just 23 bits.
+                    </p>
+                )
+            }
+        ]
+    };
 
     const visualization = (
         <div className="flex flex-col items-center justify-center h-full gap-8">
@@ -248,6 +248,7 @@ export function FloatingPoint({ onNavigate, onBack, prevConcept, nextConcept }: 
             onBack={onBack}
             prevConcept={prevConcept}
             nextConcept={nextConcept}
+            deepDive={deepDiveContent}
             onReset={() => {
                 const initial = Array(32).fill(false);
                 for (let i = 1; i <= 7; i++) initial[i] = true; // 1.0 again
