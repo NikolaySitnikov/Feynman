@@ -1,5 +1,5 @@
-import React from 'react';
-import { BookOpen, Atom, Binary, Box, Calculator } from 'lucide-react';
+import React, { useState } from 'react';
+import { BookOpen, Atom, Binary, Box, Calculator, ChevronRight, ChevronDown, Hash } from 'lucide-react';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -7,19 +7,51 @@ interface LayoutProps {
     activeConcept: string | null;
 }
 
-const SIDEBAR_GROUPS = [
+// Nested structure for the sidebar
+const CHAPTERS = [
     {
+        id: "part-1",
         title: "Part 1: Computing Foundations",
-        items: [
-            { label: "1.1 Binary & Hardware", isHeader: true, id: "header-1.1" },
-            { icon: Binary, label: "Bit", id: "bit" },
-            { icon: Calculator, label: "Binary Numbers", id: "binary-numbers" },
-            { icon: Box, label: "Byte", id: "byte" }
+        sections: [
+            {
+                id: "1.1",
+                title: "1.1 Binary & Hardware Basics",
+                items: [
+                    { icon: Binary, label: "Bit", id: "bit" },
+                    { icon: Box, label: "Byte", id: "byte" },
+                    { icon: Calculator, label: "Binary Numbers", id: "binary-numbers" },
+                    { icon: Hash, label: "Hexadecimal", id: "hexadecimal" }
+                ]
+            }
         ]
     }
 ];
 
 export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps) {
+    // Default open state
+    const [expandedChapters, setExpandedChapters] = useState<Set<string>>(new Set(["part-1"]));
+    const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["1.1"]));
+
+    const toggleChapter = (chapterId: string) => {
+        const next = new Set(expandedChapters);
+        if (next.has(chapterId)) {
+            next.delete(chapterId);
+        } else {
+            next.add(chapterId);
+        }
+        setExpandedChapters(next);
+    };
+
+    const toggleSection = (sectionId: string) => {
+        const next = new Set(expandedSections);
+        if (next.has(sectionId)) {
+            next.delete(sectionId);
+        } else {
+            next.add(sectionId);
+        }
+        setExpandedSections(next);
+    };
+
     return (
         <div className="min-h-screen bg-[#0d0d0d] text-gray-100 font-sans selection:bg-purple-500/30">
             {/* Background Gradients */}
@@ -38,45 +70,78 @@ export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps
                         </h1>
                     </div>
 
-                    <nav className="flex-1 p-4 space-y-6 overflow-y-auto">
-                        {SIDEBAR_GROUPS.map((group, groupIndex) => (
-                            <div key={groupIndex} className="space-y-1">
-                                <div className="px-2 mb-2 text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                                    {group.title}
-                                </div>
-                                <div className="space-y-1">
-                                    {group.items.map((item) => {
-                                        if (item.isHeader) {
-                                            return (
-                                                <div key={item.id} className="px-2 py-2 mt-2 text-xs font-semibold text-gray-400/80 uppercase tracking-wider first:mt-0">
-                                                    {item.label}
-                                                </div>
-                                            );
-                                        }
+                    <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+                        {CHAPTERS.map((chapter) => {
+                            const isChapterExpanded = expandedChapters.has(chapter.id);
+                            return (
+                                <div key={chapter.id} className="space-y-1">
+                                    {/* Chapter Header */}
+                                    <button
+                                        onClick={() => toggleChapter(chapter.id)}
+                                        className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-gray-300 transition-colors"
+                                    >
+                                        {isChapterExpanded ? (
+                                            <ChevronDown className="w-3 h-3" />
+                                        ) : (
+                                            <ChevronRight className="w-3 h-3" />
+                                        )}
+                                        {chapter.title}
+                                    </button>
 
-                                        const Icon = item.icon!;
-                                        const isActive = activeConcept === item.id;
+                                    {/* Chapter Content (Sections) */}
+                                    {isChapterExpanded && (
+                                        <div className="pl-2 space-y-4">
+                                            {chapter.sections.map((section) => {
+                                                const isSectionExpanded = expandedSections.has(section.id);
+                                                return (
+                                                    <div key={section.id} className="space-y-1">
+                                                        {/* Section Header */}
+                                                        <button
+                                                            onClick={() => toggleSection(section.id)}
+                                                            className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-semibold text-gray-400/80 uppercase tracking-wider hover:text-white transition-colors"
+                                                        >
+                                                            {isSectionExpanded ? (
+                                                                <ChevronDown className="w-3 h-3 text-gray-600" />
+                                                            ) : (
+                                                                <ChevronRight className="w-3 h-3 text-gray-600" />
+                                                            )}
+                                                            {section.title}
+                                                        </button>
 
-                                        return (
-                                            <button
-                                                key={item.id}
-                                                onClick={() => onSelectConcept(item.id!)}
-                                                className={`
-                                                    w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors group relative
-                                                    ${isActive
-                                                        ? 'bg-purple-500/10 text-purple-400 border border-purple-500/20'
-                                                        : 'text-gray-400 hover:bg-white/5 hover:text-white'
-                                                    }
-                                                `}
-                                            >
-                                                <Icon className={`w-4 h-4 transition-colors ${isActive ? 'text-purple-400' : 'text-gray-500 group-hover:text-purple-400'}`} />
-                                                {item.label}
-                                            </button>
-                                        );
-                                    })}
+                                                        {/* Section Content (Items) */}
+                                                        {isSectionExpanded && (
+                                                            <div className="space-y-1 pl-3 border-l border-white/5 ml-2">
+                                                                {section.items.map((item) => {
+                                                                    const Icon = item.icon;
+                                                                    const isActive = activeConcept === item.id;
+
+                                                                    return (
+                                                                        <button
+                                                                            key={item.id}
+                                                                            onClick={() => onSelectConcept(item.id)}
+                                                                            className={`
+                                                                                w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors group relative
+                                                                                ${isActive
+                                                                                    ? 'bg-purple-500/10 text-purple-400 border border-purple-500/20'
+                                                                                    : 'text-gray-400 hover:bg-white/5 hover:text-white'
+                                                                                }
+                                                                            `}
+                                                                        >
+                                                                            <Icon className={`w-4 h-4 transition-colors ${isActive ? 'text-purple-400' : 'text-gray-500 group-hover:text-purple-400'}`} />
+                                                                            {item.label}
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </nav>
 
                     <div className="p-4 border-t border-white/5">
@@ -88,10 +153,14 @@ export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps
                 </aside>
 
                 {/* Main Content */}
-                <main className="flex-1 overflow-y-auto scroll-smooth">
+                <main
+                    className="flex-1 overflow-y-auto scroll-smooth"
+                    style={{ scrollbarGutter: 'stable' }}
+                >
                     {children}
                 </main>
             </div>
         </div>
     );
 }
+

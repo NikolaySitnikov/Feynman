@@ -40,16 +40,21 @@ export function ConceptContainer({
                 {/* Header Row: Back + Breadcrumbs + Nav */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div className="space-y-4">
-                        {/* Back Button */}
-                        {onBack && (
-                            <button
-                                onClick={onBack}
-                                className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors group"
-                            >
-                                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                                Back
-                            </button>
-                        )}
+                        {/* Back Button - Always rendered to preserve layout height */}
+                        <button
+                            onClick={onBack}
+                            disabled={!onBack}
+                            className={`
+                                flex items-center gap-2 text-sm text-gray-400 transition-colors group
+                                ${onBack
+                                    ? 'hover:text-white cursor-pointer opacity-100'
+                                    : 'opacity-0 pointer-events-none cursor-default'
+                                }
+                            `}
+                        >
+                            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                            Back
+                        </button>
 
                         {/* Hierarchy Breadcrumbs */}
                         {(hierarchy.length > 0 || prerequisites.length > 0) && (

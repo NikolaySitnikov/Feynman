@@ -148,7 +148,7 @@ export function Bit({ onNavigate, onBack, prevConcept, nextConcept }: {
             title="The Bit"
             explanation={explanation}
             visualization={visualization}
-            hierarchy={["Part 1: Computing Foundations", "1.1 Binary & Hardware"]}
+            hierarchy={["Part 1: Computing Foundations", "1.1 Binary & Hardware Basics"]}
             prerequisites={[]}
             onNavigate={onNavigate}
             onBack={onBack}

@@ -4,12 +4,14 @@ import { Sparkles } from 'lucide-react';
 import { Bit } from './concepts/Bit';
 import { Byte } from './concepts/Byte';
 import { BinaryNumbers } from './concepts/BinaryNumbers';
+import { Hexadecimal } from './concepts/Hexadecimal';
 
 // Concept definition for order and metadata
 const CONCEPTS = [
   { id: 'bit', label: 'Bit' },
+  { id: 'byte', label: 'Byte' },
   { id: 'binary-numbers', label: 'Binary Numbers' },
-  { id: 'byte', label: 'Byte' }
+  { id: 'hexadecimal', label: 'Hexadecimal' }
 ];
 
 function App() {
@@ -59,6 +61,8 @@ function App() {
         return <Byte {...navProps} />;
       case 'binary-numbers':
         return <BinaryNumbers {...navProps} />;
+      case 'hexadecimal':
+        return <Hexadecimal {...navProps} />;
       default:
         return (
           <div className="flex flex-col items-center justify-center min-h-[80vh] text-center p-8 space-y-6">
