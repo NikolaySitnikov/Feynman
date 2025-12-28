@@ -3,6 +3,7 @@ import { Layout } from './components/Layout';
 import { Sparkles } from 'lucide-react';
 import { Bit } from './concepts/Bit';
 import { Byte } from './concepts/Byte';
+import { WordSize } from './concepts/WordSize';
 import { BinaryNumbers } from './concepts/BinaryNumbers';
 import { Hexadecimal } from './concepts/Hexadecimal';
 import { TwosComplement } from './concepts/TwosComplement';
@@ -10,6 +11,7 @@ import { Octal } from './concepts/Octal';
 import { FloatingPoint } from './concepts/FloatingPoint';
 import { BitwiseOperations } from './concepts/BitwiseOperations';
 import { BitMasking } from './concepts/BitMasking';
+import { Endianness } from './concepts/Endianness';
 
 // Concept definition for order and metadata
 const CONCEPTS = [
@@ -21,7 +23,9 @@ const CONCEPTS = [
   { id: 'twos-complement', label: "Two's Complement" },
   { id: 'floating-point', label: "Floating Point" },
   { id: 'bitwise-operations', label: "Bitwise Operations" },
-  { id: 'bit-masking', label: "Bit Masking" }
+  { id: 'bit-masking', label: "Bit Masking" },
+  { id: 'endianness', label: "Endianness" },
+  { id: 'word-size', label: 'Word Size' }
 ];
 
 function App() {
@@ -69,6 +73,8 @@ function App() {
         return <Bit {...navProps} />;
       case 'byte':
         return <Byte {...navProps} />;
+      case 'word-size':
+        return <WordSize {...navProps} />;
       case 'binary-numbers':
         return <BinaryNumbers {...navProps} />;
       case 'hexadecimal':
@@ -83,6 +89,8 @@ function App() {
         return <BitwiseOperations {...navProps} />;
       case 'bit-masking':
         return <BitMasking {...navProps} />;
+      case 'endianness':
+        return <Endianness {...navProps} />;
       default:
         return (
           <div className="flex flex-col items-center justify-center min-h-[80vh] text-center p-8 space-y-6">
