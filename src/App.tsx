@@ -7,6 +7,7 @@ import { BinaryNumbers } from './concepts/BinaryNumbers';
 import { Hexadecimal } from './concepts/Hexadecimal';
 import { TwosComplement } from './concepts/TwosComplement';
 import { Octal } from './concepts/Octal';
+import { FloatingPoint } from './concepts/FloatingPoint';
 
 // Concept definition for order and metadata
 const CONCEPTS = [
@@ -15,7 +16,8 @@ const CONCEPTS = [
   { id: 'binary-numbers', label: 'Binary Numbers' },
   { id: 'hexadecimal', label: 'Hexadecimal' },
   { id: 'octal', label: 'Octal' },
-  { id: 'twos-complement', label: "Two's Complement" }
+  { id: 'twos-complement', label: "Two's Complement" },
+  { id: 'floating-point', label: "Floating Point" }
 ];
 
 function App() {
@@ -71,6 +73,8 @@ function App() {
         return <Octal {...navProps} />;
       case 'twos-complement':
         return <TwosComplement {...navProps} />;
+      case 'floating-point':
+        return <FloatingPoint {...navProps} />;
       default:
         return (
           <div className="flex flex-col items-center justify-center min-h-[80vh] text-center p-8 space-y-6">
