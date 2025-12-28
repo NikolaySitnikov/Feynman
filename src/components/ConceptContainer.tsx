@@ -1,12 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FlaskConical, ArrowLeft, ArrowUpRight, RotateCcw } from 'lucide-react';
+import { FlaskConical, ArrowLeft, ArrowUpRight, RotateCcw, BookOpen } from 'lucide-react';
 
 interface ConceptContainerProps {
     title: string;
     explanation: React.ReactNode;
     visualization: React.ReactNode;
     experiments: string[];
+    resources?: { title: string; content: React.ReactNode }[];
     hierarchy?: string[];
     prerequisites?: { label: string; id: string }[];
     onNavigate?: (id: string) => void;
@@ -21,6 +22,7 @@ export function ConceptContainer({
     explanation,
     visualization,
     experiments,
+    resources = [],
     hierarchy = [],
     prerequisites = [],
     onNavigate,
@@ -176,27 +178,56 @@ export function ConceptContainer({
                     </motion.div>
 
                     {/* Experiments Section */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.3 }}
-                        className="glass-panel p-6 border-l-4 border-l-purple-500"
-                    >
-                        <div className="flex items-center gap-3 mb-4 text-purple-400 font-semibold">
-                            <FlaskConical className="w-5 h-5" />
-                            <h3>Experiments to Try</h3>
-                        </div>
-                        <ul className="space-y-3">
-                            {experiments.map((experiment, idx) => (
-                                <li key={idx} className="flex gap-3 text-sm text-gray-300">
-                                    <span className="flex-shrink-0 w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-xs font-mono text-purple-400 border border-white/10">
-                                        {idx + 1}
-                                    </span>
-                                    <span>{experiment}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </motion.div>
+                    {experiments.length > 0 && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.3 }}
+                            className="glass-panel p-6 border-l-4 border-l-purple-500"
+                        >
+                            <div className="flex items-center gap-3 mb-4 text-purple-400 font-semibold">
+                                <FlaskConical className="w-5 h-5" />
+                                <h3>Experiments to Try</h3>
+                            </div>
+                            <ul className="space-y-3">
+                                {experiments.map((experiment, idx) => (
+                                    <li key={idx} className="flex gap-3 text-sm text-gray-300">
+                                        <span className="flex-shrink-0 w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-xs font-mono text-purple-400 border border-white/10">
+                                            {idx + 1}
+                                        </span>
+                                        <span>{experiment}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </motion.div>
+                    )}
+
+                    {/* Resources Section */}
+                    {resources.length > 0 && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.4 }}
+                            className="space-y-4"
+                        >
+                            <div className="flex items-center gap-3 text-blue-400 font-semibold px-2">
+                                <BookOpen className="w-5 h-5" />
+                                <h3>Related Resources</h3>
+                            </div>
+                            <div className="space-y-4">
+                                {resources.map((resource, idx) => (
+                                    <div key={idx} className="glass-panel overflow-hidden border-l-4 border-l-blue-500">
+                                        <div className="px-6 py-3 border-b border-white/5 bg-white/5 font-medium text-sm text-blue-200">
+                                            {resource.title}
+                                        </div>
+                                        <div className="bg-black/20">
+                                            {resource.content}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </motion.div>
+                    )}
                 </div>
             </div>
         </div>

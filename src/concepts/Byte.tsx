@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ConceptContainer } from '../components/ConceptContainer';
 import { Power, Sliders } from 'lucide-react';
+import { AsciiTable } from '../components/AsciiTable';
 
 export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
     onNavigate?: (id: string) => void;
@@ -161,6 +162,9 @@ export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
                 "Slide the slider to 255. Notice what happens to the bits (all ON) and the Hex value (FF).",
                 "Try to make the letter 'A' by toggling switches. Hint: Look for ASCII 65.",
                 "Toggle the first bit on the left (128). See how much 'weight' it has compared to the rightmost bit."
+            ]}
+            resources={[
+                { title: "ASCII Table Reference", content: <AsciiTable /> }
             ]}
         />
     );
