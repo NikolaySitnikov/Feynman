@@ -12,6 +12,7 @@ import { FloatingPoint } from './concepts/FloatingPoint';
 import { BitwiseOperations } from './concepts/BitwiseOperations';
 import { BitMasking } from './concepts/BitMasking';
 import { Endianness } from './concepts/Endianness';
+import { RAM } from './concepts/RAM';
 import { Cpu } from './concepts/Cpu';
 
 // Concept definition for order and metadata
@@ -27,7 +28,8 @@ const CONCEPTS = [
   { id: 'bit-masking', label: "Bit Masking" },
   { id: 'endianness', label: "Endianness" },
   { id: 'word-size', label: 'Word Size' },
-  { id: 'cpu', label: 'CPU' }
+  { id: 'cpu', label: 'CPU' },
+  { id: 'ram', label: 'RAM' }
 ];
 
 function App() {
@@ -106,6 +108,8 @@ function App() {
         return <Endianness {...navProps} />;
       case 'cpu':
         return <Cpu {...navProps} />;
+      case 'ram':
+        return <RAM {...navProps} />;
       default:
         return (
           <div className="flex flex-col items-center justify-center min-h-[80vh] text-center p-8 space-y-6">

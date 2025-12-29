@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, BrainCircuit, Binary, Box, Calculator, ChevronRight, ChevronDown, Hash, ArrowRightLeft, Octagon, Waves, Cpu, Shield, ArrowDownUp, Maximize, Zap } from 'lucide-react';
+import { BookOpen, BrainCircuit, Binary, Box, Calculator, ChevronRight, ChevronDown, Hash, ArrowRightLeft, Octagon, Waves, Cpu, Shield, ArrowDownUp, Maximize, Zap, MemoryStick } from 'lucide-react';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -34,7 +34,8 @@ const CHAPTERS = [
                 id: "1.2",
                 title: "1.2 Computer Architecture",
                 items: [
-                    { icon: Cpu, label: "CPU", id: "cpu" }
+                    { icon: Cpu, label: "CPU", id: "cpu" },
+                    { icon: MemoryStick, label: "RAM", id: "ram" }
                 ]
             }
         ]
