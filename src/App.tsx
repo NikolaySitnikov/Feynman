@@ -1,21 +1,11 @@
+import React, { Suspense } from 'react';
 import { Routes, Route, useNavigate, useLocation, useParams, Navigate } from 'react-router-dom';
 import { Layout } from './components/Layout';
-import { Sparkles } from 'lucide-react';
-import { Bit } from './concepts/Bit';
-import { Byte } from './concepts/Byte';
-import { WordSize } from './concepts/WordSize';
-import { BinaryNumbers } from './concepts/BinaryNumbers';
-import { Hexadecimal } from './concepts/Hexadecimal';
-import { TwosComplement } from './concepts/TwosComplement';
-import { Octal } from './concepts/Octal';
-import { FloatingPoint } from './concepts/FloatingPoint';
-import { BitwiseOperations } from './concepts/BitwiseOperations';
-import { BitMasking } from './concepts/BitMasking';
-import { Endianness } from './concepts/Endianness';
-import { RAM } from './concepts/RAM';
-import { Cpu } from './concepts/Cpu';
+import { Sparkles, Loader2 } from 'lucide-react';
+import { getConceptComponent } from './lib/registry';
 
 // Concept definition for order and metadata
+// This list defines the sidebar and navigation order.
 const CONCEPTS = [
   { id: 'bit', label: 'Bit' },
   { id: 'byte', label: 'Byte' },
@@ -73,7 +63,6 @@ function ConceptLoader() {
 
   const navProps = {
     onNavigate: (id: string) => navigate(`/concepts/${id}`),
-    // Using simple back navigation; if more complex history is needed, could use location state
     onBack: () => navigate(-1),
     prevConcept: prev,
     nextConcept: next
@@ -83,23 +72,21 @@ function ConceptLoader() {
     return <Navigate to="/" replace />;
   }
 
-  // Render the appropriate component
-  switch (conceptId) {
-    case 'bit': return <Bit {...navProps} />;
-    case 'byte': return <Byte {...navProps} />;
-    case 'word-size': return <WordSize {...navProps} />;
-    case 'binary-numbers': return <BinaryNumbers {...navProps} />;
-    case 'hexadecimal': return <Hexadecimal {...navProps} />;
-    case 'octal': return <Octal {...navProps} />;
-    case 'twos-complement': return <TwosComplement {...navProps} />;
-    case 'floating-point': return <FloatingPoint {...navProps} />;
-    case 'bitwise-operations': return <BitwiseOperations {...navProps} />;
-    case 'bit-masking': return <BitMasking {...navProps} />;
-    case 'endianness': return <Endianness {...navProps} />;
-    case 'cpu': return <Cpu {...navProps} />;
-    case 'ram': return <RAM {...navProps} />;
-    default: return <Navigate to="/" replace />;
-  }
+  // Dynamic Component Loading
+  // registry.ts handles finding the file matching `conceptId`
+  const ConceptComponent = getConceptComponent(conceptId || '');
+
+  return (
+    <Suspense
+      key={conceptId}
+      fallback={
+        <div className="flex items-center justify-center min-h-[500px]">
+          <Loader2 className="w-8 h-8 text-purple-400 animate-spin" />
+        </div>
+      }>
+      <ConceptComponent {...navProps} />
+    </Suspense>
+  );
 }
 
 function App() {
@@ -115,6 +102,7 @@ function App() {
     <Layout
       onSelectConcept={(id) => navigate(id ? `/concepts/${id}` : '/')}
       activeConcept={activeConcept}
+      concepts={CONCEPTS} // Pass concepts to layout if needed, or keep hardcoded in sidebar
     >
       <div className="h-full">
         <Routes>

@@ -40,3 +40,11 @@
 #### Interactive Slider
 - **Implementation**: Added a range input (0-255) that reverse-calculates the bits.
 - **Logic**: `(val >> (7 - i)) & 1` used to extract bit values from the decimal number.
+
+### Routing & Navigation
+
+#### Concept Page Re-rendering
+- **Problem**: Navigating between concepts (e.g., from Octal to Byte) updated the URL but left the previous concept's content displayed.
+- **Root Cause**: React was reusing the `Suspense` and `ConceptComponent` instances because the component type didn't change, only the props (which `ConceptLoader` wasn't handling reactively enough for the lazy loaded component).
+- **Solution**: Added `key={conceptId}` to the `Suspense` boundary in `App.tsx`.
+- **Reason**: This forces React to treat each concept route as a distinct component tree, triggering a full unmount/remount cycle. This ensures that the new lazy-loaded component is fetched and rendered immediately.

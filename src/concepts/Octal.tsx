@@ -1,14 +1,10 @@
 import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { ConceptContainer } from '../components/ConceptContainer';
-import { Power } from 'lucide-react';
+import { ConceptContainer } from '../components/common/ConceptContainer';
+import { BitGroup } from '../components/common/BitGroup';
+import { DataReadout } from '../components/common/DataReadout';
+import { Hash } from 'lucide-react';
 
-export function Octal({ onNavigate, onBack, prevConcept, nextConcept }: {
-    onNavigate?: (id: string) => void;
-    onBack?: () => void;
-    prevConcept?: { id: string; label: string } | null;
-    nextConcept?: { id: string; label: string } | null;
-}) {
+export function Octal() {
     // 9 bits to show 3 Octal digits (3 groups of 3)
     const [bits, setBits] = useState<boolean[]>(Array(9).fill(false));
 
@@ -26,125 +22,140 @@ export function Octal({ onNavigate, onBack, prevConcept, nextConcept }: {
 
     // Calculate Octal Digits (each group of 3 bits)
     const octalDigits = useMemo(() => {
-        const d1 = (bits[0] ? 4 : 0) + (bits[1] ? 2 : 0) + (bits[2] ? 1 : 0);
-        const d2 = (bits[3] ? 4 : 0) + (bits[4] ? 2 : 0) + (bits[5] ? 1 : 0);
-        const d3 = (bits[6] ? 4 : 0) + (bits[7] ? 2 : 0) + (bits[8] ? 1 : 0);
-        return [d1, d2, d3];
+        const digits = [];
+        for (let i = 0; i < 3; i++) {
+            const start = i * 3;
+            const val = (bits[start] ? 4 : 0) + (bits[start + 1] ? 2 : 0) + (bits[start + 2] ? 1 : 0);
+            digits.push(val);
+        }
+        return digits;
     }, [bits]);
 
     const octalString = octalDigits.join('');
     const binaryString = bits.map(b => b ? '1' : '0').join('');
-
     // Formatted binary for display (spaced)
     const formattedBinary = `${binaryString.slice(0, 3)} ${binaryString.slice(3, 6)} ${binaryString.slice(6, 9)}`;
 
     const explanation = (
         <div className="space-y-6">
-            <p>
-                <strong>Octal</strong> (Base-8) is a number system that uses digits 0 through 7.
-                It was very popular in early computing (like PDP-8 and Unix systems) because it maps perfectly to <strong>3 bits</strong>.
+            <p className="text-lg text-gray-300 leading-relaxed">
+                <span className="text-orange-400 font-bold">Octal</span> (Base-8) uses digits 0-7.
+                It maps perfectly to groups of <span className="text-white font-bold">3 bits</span>.
             </p>
-            <div className="bg-white/5 p-4 rounded-lg border border-white/10 font-mono text-center">
-                <span className="text-purple-400">111</span> (Binary) = <span className="text-orange-400">7</span> (Octal)
+
+            <div className="bg-white/5 border border-white/10 rounded-xl p-6">
+                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                    <Hash className="w-5 h-5 text-orange-400" />
+                    The Power of 3
+                </h3>
+                <div className="flex flex-col gap-2 font-mono text-sm bg-black/30 p-3 rounded-lg border border-white/5">
+                    <div className="flex items-center gap-4">
+                        <span className="text-purple-400">111 (Binary)</span>
+                        <span className="text-gray-600">→</span>
+                        <span className="text-white">4 + 2 + 1</span>
+                        <span className="text-gray-600">=</span>
+                        <span className="text-orange-400 font-bold">7 (Octal)</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <span className="text-purple-400">101 (Binary)</span>
+                        <span className="text-gray-600">→</span>
+                        <span className="text-white">4 + 0 + 1</span>
+                        <span className="text-gray-600">=</span>
+                        <span className="text-orange-400 font-bold">5 (Octal)</span>
+                    </div>
+                </div>
             </div>
-            <p>
-                Computers often group bits in 3s for Octal.
-            </p>
-            <ul className="list-disc list-inside space-y-2 text-gray-300 ml-2">
-                <li>Binary <code className="text-purple-300">101</code> = 4 + 0 + 1 = <strong>5</strong></li>
-                <li>Binary <code className="text-purple-300">010</code> = 0 + 2 + 0 = <strong>2</strong></li>
-            </ul>
-            <p>
-                In Unix/Linux file permissions, Octal is still King!
-                <br />
-                <code className="bg-white/10 px-1 rounded">chmod 755</code> actually means:
-                <br />
-                User: <strong>7</strong> (111 = rwx), Group: <strong>5</strong> (101 = r-x), Others: <strong>5</strong> (101 = r-x).
-            </p>
+
+            <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
+                <div className="space-y-2">
+                    <h4 className="text-blue-400 font-bold text-sm uppercase tracking-wide">Real World Use: Unix Permissions</h4>
+                    <p className="text-sm text-blue-200/80 leading-relaxed">
+                        Ever seen <code className="bg-blue-500/20 px-1 rounded text-white">chmod 755</code>?
+                        <br />
+                        It sets file permissions using octal!
+                        <ul className="list-disc list-inside mt-2 text-blue-100/80">
+                            <li><strong className="text-orange-400">7</strong> (111) = Read, Write, Execute</li>
+                            <li><strong className="text-orange-400">5</strong> (101) = Read, Execute</li>
+                        </ul>
+                    </p>
+                </div>
+            </div>
         </div>
     );
 
     const visualization = (
-        <div className="flex flex-col items-center justify-center h-full gap-10">
-
-            {/* Readout Grid */}
-            <div className="flex flex-wrap items-stretch justify-center gap-4 w-full">
-                <Readout label="Octal" value={octalString} color="text-orange-400" />
-                <Readout label="Decimal" value={decimalValue} color="text-gray-400" />
-                <Readout label="Binary" value={formattedBinary} color="text-purple-400" wide={true} />
+        <div className="flex flex-col items-center gap-12 w-full max-w-3xl">
+            {/* Value Readouts */}
+            <div className="flex gap-4 md:gap-8 w-full justify-center">
+                <DataReadout
+                    label="Octal"
+                    value={octalString}
+                    color="text-orange-400"
+                    size="xl"
+                    width="fixed"
+                />
+                <DataReadout
+                    label="Decimal"
+                    value={decimalValue}
+                    color="text-gray-400"
+                    size="xl"
+                    width="fixed"
+                />
+                <DataReadout
+                    label="Binary"
+                    value={formattedBinary}
+                    color="text-purple-400"
+                    fontMono={true}
+                    size="xl"
+                    width="fixed"
+                />
             </div>
 
-            {/* Groups of Bits */}
-            <div className="flex justify-center gap-8 lg:gap-12 w-full max-w-5xl px-2">
+            {/* Interactive Groups */}
+            <div className="flex flex-col md:flex-row gap-8 items-center justify-center">
                 {[0, 1, 2].map((groupIndex) => (
-                    <div key={groupIndex} className="flex flex-col items-center gap-4">
-                        <div className="text-orange-400 font-bold text-2xl font-mono">
+                    <div key={groupIndex} className="flex flex-col items-center gap-4 bg-white/5 p-4 rounded-xl border border-white/10">
+                        <div className="text-sm text-gray-400 uppercase tracking-wider font-bold">Digit {groupIndex + 1}</div>
+
+                        <BitGroup
+                            bits={bits.slice(groupIndex * 3, groupIndex * 3 + 3)}
+                            onChange={(bitIndex) => toggleBit(groupIndex * 3 + bitIndex)}
+                            grouping="none"
+                            showWeights={true} // Shows 4, 2, 1 automatically if we don't offset?
+                            // BitGroup calculates weight based on total length. 
+                            // We need to trick it or pass specific weights?
+                            // BitGroup: Math.pow(2, bits.length - 1 - index + weightOffset)
+                            // Here bits.length is 3. So indices 0,1,2 give weights 4,2,1. Perfect!
+                            color="orange"
+                        />
+
+                        <div className="text-3xl font-mono font-bold text-orange-400">
                             {octalDigits[groupIndex]}
-                        </div>
-                        <div className="flex gap-1 bg-white/5 p-2 rounded-xl border border-white/10">
-                            {[0, 1, 2].map((bitOffset) => {
-                                const index = groupIndex * 3 + bitOffset;
-                                const weight = Math.pow(2, 2 - bitOffset); // 4, 2, 1
-                                const isOn = bits[index];
-                                return (
-                                    <motion.button
-                                        key={index}
-                                        layout
-                                        onClick={() => toggleBit(index)}
-                                        className={`
-                                            relative w-10 h-20 rounded-lg flex flex-col items-center justify-between p-1 border transition-all duration-200
-                                            ${isOn
-                                                ? 'bg-purple-600 border-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.3)]'
-                                                : 'bg-gray-800 border-gray-700 hover:border-gray-500'
-                                            }
-                                        `}
-                                    >
-                                        <div className={`w-1.5 h-1.5 rounded-full ${isOn ? 'bg-white shadow-[0_0_5px_white]' : 'bg-black/50'}`} />
-                                        <Power className={`w-4 h-4 ${isOn ? 'text-white' : 'text-gray-600'}`} />
-                                        <span className="text-[10px] text-white/40 mb-1">{weight}</span>
-                                    </motion.button>
-                                );
-                            })}
                         </div>
                     </div>
                 ))}
             </div>
 
-            <div className="text-sm text-gray-500 font-mono">
-                Click bits to form Octal digits (0-7)
+            <div className="text-center text-gray-500 text-xs max-w-md">
+                Each group of 3 bits forms one Octal digit independently.
             </div>
-
         </div>
     );
 
     return (
         <ConceptContainer
             title="Octal (Base-8)"
+            hierarchy={["Core Concepts", "Number Systems"]}
             explanation={explanation}
             visualization={visualization}
-            hierarchy={["Part 1: Computing Foundations", "1.1 Binary & Hardware Basics"]}
-            prerequisites={[{ label: "Binary Numbers", id: "binary-numbers" }]}
-            onNavigate={onNavigate}
-            onBack={onBack}
-            prevConcept={prevConcept}
-            nextConcept={nextConcept}
             onReset={() => setBits(Array(9).fill(false))}
+            prevConcept={{ id: 'hexadecimal', label: 'Hexadecimal' }}
+            nextConcept={{ id: 'floating-point', label: 'Floating Point' }}
             experiments={[
-                "Make the number 777 (all bits ON). What is it in Decimal?",
-                "Create the 'chmod 755' pattern: 111 101 101.",
-                "Notice how each group acts like a mini 3-bit binary number."
+                "Make the number 777 (all bits ON). Decimal 511.",
+                "Create 'chmod 755': 111 101 101.",
+                "Clear just the middle group. See how others stay same."
             ]}
         />
-    );
-}
-
-function Readout({ label, value, color, font = "text-2xl", wide = false }: { label: string, value: string | number, color: string, font?: string, wide?: boolean }) {
-    return (
-        <div className={`bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col items-center justify-between ${wide ? 'min-w-[140px]' : 'min-w-[80px]'}`}>
-            <div className={`font-mono font-bold ${color} ${font} max-w-full transition-all text-center leading-tight whitespace-nowrap`}>
-                {value}
-            </div>
-            <div className="text-[10px] uppercase tracking-widest text-gray-500 mt-1">{label}</div>
-        </div>
     );
 }

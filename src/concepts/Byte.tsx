@@ -1,182 +1,165 @@
-import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { ConceptContainer } from '../components/ConceptContainer';
-import { Power, Sliders } from 'lucide-react';
-import { AsciiTable } from '../components/AsciiTable';
+import { useState } from 'react';
+import { ConceptContainer } from '../components/common/ConceptContainer';
+import { BitGroup } from '../components/common/BitGroup';
+import { DataReadout } from '../components/common/DataReadout';
+import { InputSlider } from '../components/common/InputSlider';
+import { AlertCircle, ChevronRight, Layers } from 'lucide-react';
 
-export function Byte({ onNavigate, onBack, prevConcept, nextConcept }: {
-    onNavigate?: (id: string) => void;
-    onBack?: () => void;
-    prevConcept?: { id: string; label: string } | null;
-    nextConcept?: { id: string; label: string } | null;
-}) {
-    // A Byte is fixed at 8 bits. We initialize with 0 (all false).
-    const [bits, setBits] = useState<boolean[]>(Array(8).fill(false));
+export function Byte() {
+    // We store the byte as a number 0-255 for simpler state handling
+    const [value, setValue] = useState(170); // Default pattern: 10101010
+
+    // Helper to get bit array from number
+    const getBits = (val: number) => {
+        return Array.from({ length: 8 }, (_, i) => !!((val >> (7 - i)) & 1));
+    };
+
+    const bits = getBits(value);
 
     const toggleBit = (index: number) => {
-        const newBits = [...bits];
-        newBits[index] = !newBits[index];
-        setBits(newBits);
+        // Index is 0 (MSB) to 7 (LSB)
+        const bitValue = Math.pow(2, 7 - index);
+        const isSet = (value & bitValue) !== 0;
+
+        if (isSet) {
+            setValue(value - bitValue);
+        } else {
+            setValue(value + bitValue);
+        }
     };
 
-    const setAll = (val: boolean) => {
-        setBits(Array(8).fill(val));
+    const getHex = (v: number) => v.toString(16).toUpperCase().padStart(2, '0');
+    const getBinary = (v: number) => v.toString(2).padStart(8, '0');
+    const getAscii = (v: number) => {
+        if (v < 32) return 'Control';
+        if (v > 126) return 'Extended';
+        return String.fromCharCode(v);
     };
 
-    const decimalValue = useMemo(() => {
-        return bits.reduce((acc, bit, index) => {
-            // index 0 is MSB (Most Significant Bit) = 128
-            // index 7 is LSB (Least Significant Bit) = 1
-            return acc + (bit ? Math.pow(2, 7 - index) : 0);
-        }, 0);
-    }, [bits]);
-
-    const hexValue = decimalValue.toString(16).toUpperCase().padStart(2, '0');
-    const binaryString = bits.map(b => b ? '1' : '0').join('');
-
-    // ASCII char: only printable range (32-126) helps visuals, otherwise show dot or code
-    let asciiChar = '.';
-    if (decimalValue >= 32 && decimalValue <= 126) {
-        asciiChar = String.fromCharCode(decimalValue);
-    } else {
-        const controlCodes = [
-            'NUL', 'SOH', 'STX', 'ETX', 'EOT', 'ENQ', 'ACK', 'BEL', 'BS', 'HT',
-            'LF', 'VT', 'FF', 'CR', 'SO', 'SI', 'DLE', 'DC1', 'DC2', 'DC3',
-            'DC4', 'NAK', 'SYN', 'ETB', 'CAN', 'EM', 'SUB', 'ESC', 'FS', 'GS',
-            'RS', 'US'
-        ];
-        if (decimalValue < 32) asciiChar = controlCodes[decimalValue];
-        if (decimalValue === 127) asciiChar = 'DEL';
-    }
-
+    // Explanation
     const explanation = (
         <div className="space-y-6">
-            <p>
-                A single bit is useful, but it can only count to 1. To do real work, computers group bits together.
-                The most standard group is the <strong>Byte</strong>, which consists of exactly <strong>8 bits</strong>.
+            <p className="text-lg text-gray-300 leading-relaxed">
+                A <span className="text-purple-400 font-bold">Byte</span> is a group of <span className="text-white font-bold">8 bits</span>.
+                It's the standard unit for "chunks" of data in computing.
             </p>
-            <div className="flex items-center gap-4 p-4 bg-white/5 rounded-lg border border-white/10">
-                <div className="flex gap-1">
-                    {Array(8).fill(0).map((_, i) => (
-                        <div key={i} className={`w-3 h-4 rounded-sm ${i < 8 ? 'bg-purple-500' : 'bg-gray-700'}`} />
-                    ))}
-                </div>
-                <div className="text-xl font-bold">= 1 Byte</div>
+
+            <div className="bg-white/5 border border-white/10 rounded-xl p-6">
+                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                    <Layers className="w-5 h-5 text-blue-400" />
+                    How Big is a Byte?
+                </h3>
+                <ul className="space-y-3 text-gray-300">
+                    <li className="flex items-start gap-2">
+                        <ChevronRight className="w-4 h-4 text-purple-500 mt-1" />
+                        <span>Can represent <strong className="text-white">256</strong> different values (0 to 255).</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                        <ChevronRight className="w-4 h-4 text-purple-500 mt-1" />
+                        <span>Often used to store a single text character (e.g., 'A', '!', '7').</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                        <ChevronRight className="w-4 h-4 text-purple-500 mt-1" />
+                        <span>Two hexadecimal digits (e.g., FF) perfectly fit in one byte.</span>
+                    </li>
+                </ul>
             </div>
-            <p>
-                With 8 switches, we have 256 possible combinations (2<sup>8</sup>).
-                This "magic number" is enough to store:
-            </p>
-            <ul className="list-disc list-inside space-y-2 text-gray-300 ml-2">
-                <li>A single letter of written text (ASCII)</li>
-                <li>One channel of a color (Red, Green, or Blue)</li>
-                <li>A sound sample volume level</li>
-            </ul>
-            <p>
-                We often write bytes in <strong>Hexadecimal</strong> (Hex) because it's shorter.
-                Instead of <code className="font-mono text-purple-300">11111111</code>, we write <code className="font-mono text-blue-300">FF</code>.
-            </p>
+
+            <div className="flex gap-4 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+                <AlertCircle className="w-6 h-6 text-blue-500 flex-shrink-0" />
+                <div className="space-y-1">
+                    <h4 className="text-blue-500 font-bold text-sm uppercase tracking-wide">Fun Fact</h4>
+                    <p className="text-sm text-blue-200/80 leading-relaxed">
+                        Why 8 bits? Early computers used 4-bit, 6-bit, and even 9-bit groups.
+                        The 8-bit byte became standard in the 1960s with the IBM System/360 and has stuck ever since!
+                    </p>
+                </div>
+            </div>
         </div>
     );
 
+    // Visualization
     const visualization = (
-        <div className="flex flex-col items-center justify-center h-full gap-10">
-
-            {/* Readout Grid */}
-            <div className="flex flex-wrap items-stretch justify-center gap-4 w-full">
-                <Readout label="Decimal" value={decimalValue} color="text-purple-400" />
-                <Readout label="Hex" value={`0x${hexValue}`} color="text-blue-400" />
-                <Readout label="Binary" value={binaryString} color="text-green-400" wide={true} />
-                <Readout label="ASCII" value={asciiChar} color="text-orange-400" />
+        <div className="flex flex-col items-center gap-10 w-full">
+            {/* Bit Group */}
+            <div className="w-full flex justify-center scale-90 md:scale-100">
+                <BitGroup
+                    bits={bits}
+                    onChange={toggleBit}
+                    grouping="nibble"
+                    showWeights={true}
+                />
             </div>
 
-            {/* Switches */}
-            <div className="flex flex-wrap justify-center gap-2 lg:gap-3 w-full max-w-5xl px-2">
-                {bits.map((isOn, index) => (
-                    <motion.button
-                        key={index}
-                        layout
-                        initial={{ opacity: 0, scale: 1 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                        onClick={() => toggleBit(index)}
-                        className={`
-                flex-shrink-0 relative w-12 h-24 sm:w-14 sm:h-28 rounded-xl flex flex-col items-center justify-between p-2 border transition-all duration-200
-                group
-                ${isOn
-                                ? 'bg-gradient-to-b from-purple-500 to-purple-700 border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.3)]'
-                                : 'bg-gradient-to-b from-gray-800 to-gray-900 border-gray-700 shadow-lg hover:border-gray-500'
-                            }
-              `}
-                    >
-                        {/* LED */}
-                        <div className={`w-2 h-2 rounded-full transition-colors duration-200 ${isOn ? 'bg-white shadow-[0_0_8px_white]' : 'bg-black/50'}`} />
-
-                        {/* Icon */}
-                        <Power className={`w-5 h-5 transition-colors duration-200 ${isOn ? 'text-white' : 'text-gray-600'}`} />
-
-                        {/* Place Value (128, 64, etc) */}
-                        <span className="font-mono text-[10px] text-white/40 mb-1">
-                            {Math.pow(2, 7 - index)}
-                        </span>
-                    </motion.button>
-                ))}
+            {/* Slider Control */}
+            <div className="w-full max-w-md bg-white/5 border border-white/10 p-6 rounded-2xl">
+                <InputSlider
+                    label="Adjust Integer Value"
+                    value={value}
+                    min={0}
+                    max={255}
+                    onChange={setValue}
+                />
             </div>
 
-            {/* Controls */}
-            <div className="flex gap-4 w-full max-w-md">
-                {/* Slider */}
-                <div className="flex-1 flex items-center gap-3 bg-white/5 px-4 rounded-full border border-white/10">
-                    <Sliders className="w-4 h-4 text-gray-500" />
-                    <input
-                        type="range"
-                        min="0"
-                        max="255"
-                        value={decimalValue}
-                        onChange={(e) => {
-                            const val = parseInt(e.target.value);
-                            const newBits = Array(8).fill(false).map((_, i) => !!((val >> (7 - i)) & 1));
-                            setBits(newBits);
-                        }}
-                        className="w-full accent-purple-500 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-                    />
+            {/* Readouts Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
+                <DataReadout
+                    label="Decimal"
+                    value={value}
+                    color="text-purple-400"
+                    showCopy
+                />
+                <DataReadout
+                    label="Hexadecimal"
+                    value={`0x${getHex(value)}`}
+                    color="text-blue-400"
+                    showCopy
+                />
+                <DataReadout
+                    label="Binary"
+                    value={getBinary(value)}
+                    color="text-green-400"
+                    size="md"
+                    className="col-span-2 md:col-span-1" // Span 2 on mobile
+                    showCopy
+                />
+                <DataReadout
+                    label="ASCII"
+                    value={`'${getAscii(value)}'`}
+                    color="text-yellow-400"
+                    className="col-span-2 md:col-span-1"
+                />
+            </div>
+
+            {/* Color preview visualization */}
+            <div className="flex items-center gap-4 bg-black/40 p-4 rounded-xl border border-white/10">
+                <div
+                    className="w-12 h-12 rounded-lg border border-white/20 shadow-lg transition-colors"
+                    style={{ backgroundColor: `rgb(${value}, ${value}, ${value})` }}
+                />
+                <div className="text-sm text-gray-400">
+                    If this byte represented a grayscale color...
                 </div>
             </div>
-
         </div>
     );
 
     return (
         <ConceptContainer
-            title="Byte"
+            title="The Byte"
+            hierarchy={["Core Concepts", "Data Fundamentals"]}
             explanation={explanation}
             visualization={visualization}
-            hierarchy={["Part 1: Computing Foundations", "1.1 Binary & Hardware Basics"]}
-            prerequisites={[{ label: "Bit", id: "bit" }]}
-            onNavigate={onNavigate}
-            onBack={onBack}
-            prevConcept={prevConcept}
-            nextConcept={nextConcept}
-            onReset={() => setAll(false)}
+            onReset={() => setValue(0)}
+            prerequisites={[{ id: 'bit', label: 'The Bit' }]}
+            prevConcept={{ id: 'bit', label: 'The Bit' }}
+            nextConcept={{ id: 'binary-numbers', label: 'Binary Numbers' }}
             experiments={[
-                "Slide the slider to 255. Notice what happens to the bits (all ON) and the Hex value (FF).",
-                "Try to make the letter 'A' by toggling switches. Hint: Look for ASCII 65.",
-                "Toggle the first bit on the left (128). See how much 'weight' it has compared to the rightmost bit."
-            ]}
-            resources={[
-                { title: "ASCII Table Reference", content: <AsciiTable /> }
+                "Set all bits to 1 (255) to see the max value.",
+                "Find 'A' in ASCII (Decimal 65).",
+                "See how '0x0F' looks in binary (0000 1111)."
             ]}
         />
-    );
-}
-
-function Readout({ label, value, color, font = "text-2xl", wide = false }: { label: string, value: string | number, color: string, font?: string, wide?: boolean }) {
-    return (
-        <div className={`bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col items-center justify-between ${wide ? 'min-w-[140px]' : 'min-w-[80px]'}`}>
-            <div className={`font-mono font-bold ${color} ${font} max-w-full transition-all text-center leading-tight whitespace-nowrap`}>
-                {value}
-            </div>
-            <div className="text-[10px] uppercase tracking-widest text-gray-500 mt-1">{label}</div>
-        </div>
     );
 }

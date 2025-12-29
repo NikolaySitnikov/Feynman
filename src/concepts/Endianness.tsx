@@ -1,20 +1,18 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ConceptContainer } from '../components/ConceptContainer';
-import { ArrowLeftRight, Server, Database, ArrowDown } from 'lucide-react';
+import { ConceptContainer } from '../components/common/ConceptContainer';
+import { SegmentedControl } from '../components/common/SegmentedControl';
 
-export function Endianness({ onNavigate, onBack, prevConcept, nextConcept }: {
-    onNavigate?: (id: string) => void;
-    onBack?: () => void;
-    prevConcept?: { id: string; label: string } | null;
-    nextConcept?: { id: string; label: string } | null;
-}) {
+import { TextInput } from '../components/common/TextInput';
+import { ArrowDown, Server } from 'lucide-react';
+
+export function Endianness() {
     // State
     const [hexValue, setHexValue] = useState<string>("1A2B3C4D");
     const [endianness, setEndianness] = useState<'BIG' | 'LITTLE'>('BIG');
 
     // Logic
-    // Ensure we have exactly 8 hex chars for 32-bit
+    // Ensure we have exactly 8 hex chars for 32-bit (pad or truncate)
     const sanitizedHex = hexValue.replace(/[^0-9A-Fa-f]/g, '').padEnd(8, '0').slice(0, 8).toUpperCase();
 
     // Split into bytes
@@ -25,152 +23,165 @@ export function Endianness({ onNavigate, onBack, prevConcept, nextConcept }: {
         sanitizedHex.slice(6, 8)
     ];
 
+    // Colors fixed by significance (0=MSB .. 3=LSB)
     const byteColors = [
-        'text-red-300 border-red-500/50 bg-red-500/20',
-        'text-blue-300 border-blue-500/50 bg-blue-500/20',
-        'text-green-300 border-green-500/50 bg-green-500/20',
-        'text-yellow-300 border-yellow-500/50 bg-yellow-500/20'
+        'bg-red-500/20 text-red-300 border-red-500/50',    // MSB
+        'bg-blue-500/20 text-blue-300 border-blue-500/50',
+        'bg-green-500/20 text-green-300 border-green-500/50',
+        'bg-yellow-500/20 text-yellow-300 border-yellow-500/50' // LSB
     ];
 
     // Determine display order in memory
     // Big Endian: [0]=MSB(red), [1], [2], [3]=LSB(yellow)
     // Little Endian: [0]=LSB(yellow), [1], [2], [3]=MSB(red)
-    // Actually, physically in memory:
-    // Address 0: Big -> Byte 0 (MSB), Little -> Byte 3 (LSB)
-    const memoryBytes = endianness === 'BIG'
-        ? [...bytes]
-        : [...bytes].reverse();
 
-    const memoryColors = endianness === 'BIG'
-        ? [...byteColors]
-        : [...byteColors].reverse();
+
+    // Not used by MemoryGrid directly but useful for explanation if needed
+    // Actually MemoryGrid takes just strings. We need to style them?
+    // MemoryGrid uses RegisterBox. RegisterBox supports `color` prop but it's text color.
+    // It doesn't support full bg styling easily unless we update it.
+    // But `MemoryGrid` is "reusable".
+    // Wait, the previous implementation had nice color blocks.
+    // `MemoryGrid` is a bit generic. 
+    // Maybe I should NOT use MemoryGrid if I want specific per-byte coloring that tracks movement?
+    // Or I can use `RegisterBox` in a custom map like I did for `BitMasking` with `FlagItem`.
+    // Let's do custom mapping to preserve the nice visuals.
 
     const explanation = (
         <div className="space-y-6">
-            <p className="text-lg">
-                <strong>Endianness</strong> describes the order in which a sequence of bytes is stored in computer memory.
-            </p>
-            <p className="text-gray-400">
-                It's like deciding whether to write a number starting from the left (most significant digit first) or the right (least significant digit first).
+            <p className="text-lg text-gray-300 leading-relaxed">
+                <span className="text-white font-bold">Endianness</span> describes the order bytes are stored in memory.
+                It's like deciding whether to write "Left-to-Right" or "Right-to-Left".
             </p>
 
             <div className="space-y-4">
-                <div
-                    onClick={() => setEndianness('BIG')}
-                    className={`p-4 rounded-lg border border-purple-500/20 bg-purple-500/5 transition-all cursor-pointer hover:bg-purple-500/10 ${endianness === 'BIG' ? 'ring-1 ring-purple-500' : ''}`}
-                >
-                    <div className="flex items-center justify-between mb-1">
-                        <h4 className="font-bold text-purple-300">Big-endian (BE)</h4>
-                        <span className="text-xs bg-black/30 px-2 py-0.5 rounded text-gray-400">Most common in Networks</span>
-                    </div>
+                <div className="bg-purple-500/10 border border-purple-500/20 p-4 rounded-xl">
+                    <h4 className="flex justify-between items-center font-bold text-purple-300 mb-1">
+                        Big-endian (BE)
+                        <span className="text-xs bg-purple-500/20 px-2 py-0.5 rounded text-purple-200">Network Standard</span>
+                    </h4>
                     <p className="text-sm text-gray-400">
-                        The <strong>Most Significant Byte (MSB)</strong> is stored at the smallest memory address.
+                        The <strong>Most Significant Byte (MSB)</strong> is stored first (at the smallest address).
                         <br />
-                        <span className="text-xs opacity-70">"Big end first" - Similar to how we read English (Left-to-Right).</span>
+                        <span className="opacity-70 text-xs">Like reading English: "1234" &rarr; 1 is first.</span>
                     </p>
                 </div>
 
-                <div
-                    onClick={() => setEndianness('LITTLE')}
-                    className={`p-4 rounded-lg border border-orange-500/20 bg-orange-500/5 transition-all cursor-pointer hover:bg-orange-500/10 ${endianness === 'LITTLE' ? 'ring-1 ring-orange-500' : ''}`}
-                >
-                    <div className="flex items-center justify-between mb-1">
-                        <h4 className="font-bold text-orange-300">Little-endian (LE)</h4>
-                        <span className="text-xs bg-black/30 px-2 py-0.5 rounded text-gray-400">Standard in x86/x64 CPUs</span>
-                    </div>
+                <div className="bg-orange-500/10 border border-orange-500/20 p-4 rounded-xl">
+                    <h4 className="flex justify-between items-center font-bold text-orange-300 mb-1">
+                        Little-endian (LE)
+                        <span className="text-xs bg-orange-500/20 px-2 py-0.5 rounded text-orange-200">x86/x64 CPUs</span>
+                    </h4>
                     <p className="text-sm text-gray-400">
-                        The <strong>Least Significant Byte (LSB)</strong> is stored at the smallest memory address.
+                        The <strong>Least Significant Byte (LSB)</strong> is stored first.
                         <br />
-                        <span className="text-xs opacity-70">"Little end first" - Seems backward, but simpler for some CPU math.</span>
+                        <span className="opacity-70 text-xs">Like writing a number backwards.</span>
                     </p>
                 </div>
             </div>
 
-            <div className="p-4 bg-white/5 rounded-lg text-sm text-gray-400 border border-white/10 flex items-start gap-3">
-                <Server className="w-5 h-5 flex-shrink-0 mt-0.5 text-blue-400" />
-                <div>
-                    <strong>Why does this matter?</strong>
-                    <p className="mt-1">
-                        If you send data from a Little-endian computer (like your PC) to a Big-endian computer (like a server or over the internet), the data might be interpreted backwards unless you swap the bytes!
-                    </p>
-                </div>
+            <div className="flex items-start gap-3 p-4 bg-blue-900/10 rounded-xl border border-blue-500/10">
+                <Server className="w-5 h-5 text-blue-400 mt-0.5 shrink-0" />
+                <p className="text-sm text-blue-200/80">
+                    <strong>Critical:</strong> Sending data between a PC (Little) and the Internet (Big) requires swapping bytes, or the data will be corrupted!
+                </p>
             </div>
         </div>
     );
 
     const visualization = (
-        <div className="flex flex-col h-full gap-8">
-            {/* Input Section */}
-            <div className="text-center space-y-4">
-                <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400">32-bit Integer (Input)</h3>
-                <div className="flex justify-center items-center gap-2 text-2xl md:text-4xl font-mono font-bold">
-                    <span className="text-gray-500 mr-2">0x</span>
-                    {[0, 1, 2, 3].map((idx) => (
-                        <div key={idx} className={`px-2 py-1 rounded ${byteColors[idx]}`}>
-                            {bytes[idx]}
+        <div className="flex flex-col h-full gap-8 max-w-xl mx-auto w-full">
+            {/* Input Value */}
+            <div className="flex flex-col gap-4 bg-black/20 p-6 rounded-2xl border border-white/5">
+                <TextInput
+                    label="32-bit Integer (0x)"
+                    value={hexValue}
+                    onChange={(val) => setHexValue(val.toUpperCase())}
+                    maxLength={8}
+                    fontMono={true}
+                    placeholder="1A2B3C4D"
+                />
+
+                {/* Visual Byte Breakdown */}
+                <div className="flex justify-center gap-2">
+                    {bytes.map((b, i) => (
+                        <div key={i} className={`
+                            w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-lg font-bold font-mono border
+                            ${byteColors[i]}
+                        `}>
+                            {b}
                         </div>
                     ))}
                 </div>
-                <div className="flex justify-between text-xs text-gray-500 max-w-sm mx-auto px-10">
-                    <span>Most Significant (MSB)</span>
-                    <span>Least Significant (LSB)</span>
+                <div className="flex justify-between text-[10px] text-gray-500 px-1 uppercase tracking-wider font-bold">
+                    <span>MSB (Most Sig)</span>
+                    <span>LSB (Least Sig)</span>
                 </div>
             </div>
 
-            <div className="flex justify-center">
-                <ArrowDown className="w-8 h-8 text-gray-600 animate-bounce" />
+            {/* Mode Selector */}
+            <div className="flex flex-col items-center gap-4">
+                <ArrowDown className="w-6 h-6 text-gray-600 animate-bounce" />
+                <SegmentedControl
+                    options={[
+                        { value: 'BIG', label: 'Big Endian' },
+                        { value: 'LITTLE', label: 'Little Endian' }
+                    ]}
+                    value={endianness}
+                    onChange={(val) => setEndianness(val as 'BIG' | 'LITTLE')}
+                />
             </div>
 
-            {/* Memory Layout Simulation */}
-            <div className="bg-black/40 rounded-xl border border-white/10 p-6 flex-1 flex flex-col justify-center relative overflow-hidden">
-                <div className="flex justify-end items-center gap-2 text-xs text-gray-500 mb-6">
-                    <Database className="w-4 h-4" />
-                    <span>System Memory</span>
+            {/* Memory Simulation */}
+            <div className="bg-black/20 rounded-2xl border border-white/5 p-6 flex flex-col gap-4">
+                <div className="flex justify-between items-center text-xs font-bold uppercase tracking-widest text-gray-500 px-2">
+                    <span>Address</span>
+                    <span>Stored Value</span>
                 </div>
 
-                <div className="space-y-6">
-                    <div className="flex justify-between items-center mb-2 px-2">
-                        <span className="text-sm font-bold text-gray-400">Memory Address</span>
-                        <span className="text-sm font-bold text-gray-400">Value Stored</span>
-                    </div>
+                <div className="space-y-3">
+                    <AnimatePresence mode="popLayout">
+                        {[0, 1, 2, 3].map((addressOffset) => {
+                            // Calculate which original byte index corresponds to this memory slot
+                            const originalIndex = endianness === 'BIG' ? addressOffset : 3 - addressOffset;
+                            const byteValue = bytes[originalIndex];
+                            const colorClass = byteColors[originalIndex];
 
-                    <div className="grid grid-cols-1 gap-4">
-                        <AnimatePresence mode='popLayout'>
-                            {[0, 1, 2, 3].map((_, index) => (
+                            return (
                                 <motion.div
-                                    key={index} // Keys are index, but content changes
+                                    key={addressOffset}
                                     layout
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ duration: 0.5, delay: index * 0.1 }}
                                     className="flex items-center gap-4 group"
                                 >
-                                    {/* Address Box */}
-                                    <div className="w-24 font-mono text-gray-500 bg-white/5 p-3 rounded-lg border border-white/5 text-center group-hover:border-white/20 transition-colors">
-                                        0x{index.toString().padStart(2, '0')}
+                                    {/* Address */}
+                                    <div className="w-20 font-mono text-gray-500 bg-white/5 py-2 px-3 rounded-lg border border-white/5 text-center text-sm">
+                                        0x{addressOffset.toString().padStart(2, '0')}
                                     </div>
 
-                                    <ArrowLeftRight className="w-4 h-4 text-gray-600" />
+                                    {/* Arrow */}
+                                    <div className="flex-1 h-px bg-white/10" />
 
-                                    {/* Value Box - This one animates color/content */}
+                                    {/* Value - Animates */}
                                     <motion.div
-                                        key={`${endianness}-${index}`} // Re-render animation on mode switch
-                                        initial={{ scale: 0.8, opacity: 0 }}
-                                        animate={{ scale: 1, opacity: 1 }}
-                                        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                                        className={`flex-1 font-mono text-xl md:text-2xl p-3 rounded-lg border text-center font-bold shadow-lg ${memoryColors[index]}`}
+                                        key={`${endianness}-${addressOffset}`} // Force re-render on switch to trigger animation
+                                        initial={{ opacity: 0, scale: 0.8, x: 20 }}
+                                        animate={{ opacity: 1, scale: 1, x: 0 }}
+                                        transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                                        className={`
+                                            w-14 h-12 flex items-center justify-center rounded-lg font-bold font-mono border shadow-lg
+                                            ${colorClass}
+                                        `}
                                     >
-                                        {memoryBytes[index]}
+                                        {byteValue}
                                     </motion.div>
                                 </motion.div>
-                            ))}
-                        </AnimatePresence>
-                    </div>
+                            );
+                        })}
+                    </AnimatePresence>
                 </div>
             </div>
-
-            <div className="text-center text-sm text-gray-500">
-                Current Mode: <span className={`font-bold ${endianness === 'BIG' ? 'text-purple-400' : 'text-orange-400'}`}>{endianness === 'BIG' ? 'Big Endian' : 'Little Endian'}</span>
+            <div className="text-center text-xs text-gray-500">
+                Notice how the bytes map to addresses based on the mode.
             </div>
         </div>
     );
@@ -178,22 +189,18 @@ export function Endianness({ onNavigate, onBack, prevConcept, nextConcept }: {
     return (
         <ConceptContainer
             title="Endianness"
+            hierarchy={["Core Concepts", "Memory"]}
             explanation={explanation}
             visualization={visualization}
-            hierarchy={["Part 1: Computing Foundations", "1.1 Binary & Hardware Basics"]}
-            prerequisites={[{ label: "Byte", id: "byte" }]}
-            onNavigate={onNavigate}
-            onBack={onBack}
-            prevConcept={prevConcept}
-            nextConcept={nextConcept}
             onReset={() => {
                 setHexValue("1A2B3C4D");
                 setEndianness('BIG');
             }}
+            prevConcept={{ id: 'bit-masking', label: 'Bit Masking' }}
+            nextConcept={{ id: 'word-size', label: 'Word Size' }}
             experiments={[
-                "Toggle between Big and Little Endian. Notice how the byte at address 0x00 changes.",
-                "In Little Endian, the 'smallest' address holds the 'smallest' (least significant) end of the number.",
-                "Imagine sending the string 'ABCD' (0x41424344). Text is usually stored sequentially (Big Endian logic) even on Little Endian machines!"
+                "Toggle modes. Watch address 0x00. In Big Endian it holds 1A (MSB). In Little Endian it holds 4D (LSB).",
+                "Try inputting 'AABBCCDD'. It makes the pattern easier to see."
             ]}
         />
     );

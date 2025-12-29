@@ -1,21 +1,12 @@
-import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { ConceptContainer } from '../components/ConceptContainer';
-import { Power, ArrowRightLeft } from 'lucide-react';
+import { useState } from 'react';
+import { ConceptContainer } from '../components/common/ConceptContainer';
+import { BitGroup } from '../components/common/BitGroup';
+import { DataReadout } from '../components/common/DataReadout';
+import { AlertCircle, Calculator } from 'lucide-react';
 
-export function TwosComplement({ onNavigate, onBack, prevConcept, nextConcept }: {
-    onNavigate?: (id: string) => void;
-    onBack?: () => void;
-    prevConcept?: { id: string; label: string } | null;
-    nextConcept?: { id: string; label: string } | null;
-}) {
-    const [bits, setBits] = useState<boolean[]>([true, false, false, false, false, false, false, true]); // -127 (10000001 in signed is -127? No. 10000000 is -128. 10000001 is -127. Wait. 11111111 is -1. )
-    // Let's verify defaults.
-    // 1000 0000 = -128
-    // 1111 1111 = -1
-    // 0111 1111 = 127
-    // Defaulting to something interesting. Let's do -1 (All ones) or maybe a small negative number.
-    // Let's start with 00000000 (0).
+export function TwosComplement() {
+    // 8-bit signed integer
+    const [bits, setBits] = useState(Array(8).fill(false));
 
     const toggleBit = (index: number) => {
         const newBits = [...bits];
@@ -23,162 +14,140 @@ export function TwosComplement({ onNavigate, onBack, prevConcept, nextConcept }:
         setBits(newBits);
     };
 
+    // Calculate Unsigned Value (just standard binary)
+    const unsignedValue = bits.reduce((acc, isOn, index) => {
+        return acc + (isOn ? Math.pow(2, 7 - index) : 0);
+    }, 0);
 
-
-    const { unsignedValue, signedValue } = useMemo(() => {
-        const unsigned = bits.reduce((acc, bit, index) => {
-            return acc + (bit ? Math.pow(2, 7 - index) : 0);
-        }, 0);
-
-        // Calculate signed value manually to show the math logic:
-        // MSB (index 0) has weight -128. The rest have normal positive weights.
-        const msbWeight = bits[0] ? -128 : 0;
-        const restWeight = bits.slice(1).reduce((acc, bit, index) => {
-            // index 0 of slice is real index 1 (weight 64)
-            return acc + (bit ? Math.pow(2, 6 - index) : 0);
-        }, 0);
-
-        return { unsignedValue: unsigned, signedValue: msbWeight + restWeight };
-    }, [bits]);
+    // Calculate Signed Value (Two's Complement)
+    // MSB (index 0) has negative weight: -128
+    const signedValue = (bits[0] ? -128 : 0) + bits.slice(1).reduce((acc, isOn, index) => {
+        return acc + (isOn ? Math.pow(2, 6 - index) : 0);
+    }, 0);
 
     const explanation = (
         <div className="space-y-6">
-            <p>
-                We know how to count 0 and positive numbers with binary. But what about <strong>negative numbers</strong>?
+            <p className="text-lg text-gray-300 leading-relaxed">
+                Computers need a way to represent <span className="text-red-400 font-bold">negative numbers</span>.
+                The standard method is called <span className="text-white font-bold">Two's Complement</span>.
             </p>
-            <p>
-                Computers use a clever trick called <strong>Two's Complement</strong>.
-                We repurpose the leftmost bit (Most Significant Bit) to be the <strong>Sign Bit</strong>.
-            </p>
-            <ul className="list-disc list-inside space-y-2 text-gray-300 ml-2">
-                <li>If the Sign Bit is <code className="text-green-400">0</code>, the number is positive.</li>
-                <li>If the Sign Bit is <code className="text-red-400">1</code>, the number is negative.</li>
-            </ul>
-            <div className="bg-white/5 p-4 rounded-lg border border-white/10 text-sm">
-                <p className="mb-2 font-bold text-purple-300">How it works Mathematically:</p>
-                <p>
-                    In standard binary, the leftmost bit (8th bit) is worth <strong>128</strong>.
-                    <br />
-                    In Two's Complement, that same bit is worth <strong>-128</strong>.
+
+            <div className="bg-white/5 border border-white/10 rounded-xl p-6">
+                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                    <Calculator className="w-5 h-5 text-purple-400" />
+                    The Trick: Negative Weight
+                </h3>
+                <p className="text-gray-300 mb-4 text-sm">
+                    In standard binary, the leftmost bit (MSB) is worth <strong>128</strong>.
+                    In Two's Complement, the leftmost bit becomes the <span className="text-red-400 font-bold">Sign Bit</span> and is worth <strong>-128</strong>.
                 </p>
-                {/* Dynamic Equation */}
-                <div className="mt-3 text-gray-400 text-xs text-center border-t border-white/10 pt-3 font-mono flex flex-wrap justify-center gap-1">
-                    {bits.map((b, i) => {
-                        const weight = i === 0 ? -128 : Math.pow(2, 7 - i);
+                <div className="flex flex-col gap-2 mt-2 font-mono text-sm bg-black/30 p-3 rounded-lg border border-white/5">
+                    <div className="flex justify-between text-gray-400 border-b border-white/10 pb-1 mb-1">
+                        <span>Bit 7 (MSB)</span>
+                        <span>Bits 0-6</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-red-400 font-bold">-128</span>
+                        <span className="text-green-400 font-bold">+64, +32, ..., +1</span>
+                    </div>
+                    <div className="text-xs text-gray-500 mt-2 italic">
+                        This allows us to represent numbers from -128 to 127 using the same 8 bits!
+                    </div>
+                </div>
+            </div>
 
-                        const isFirst = i === 0;
-
-                        return (
-                            <span key={i} className="flex items-center">
-                                {!isFirst && <span className="mr-1 opacity-50">+</span>}
-                                <span className={b ? (isFirst ? "text-red-400 font-bold" : "text-purple-300") : "text-gray-600"}>
-                                    {isFirst && b ? weight : (b ? weight : 0)}
-                                </span>
-                            </span>
-                        );
-                    })}
-                    <span className="ml-1 text-white">=</span>
-                    <span className={`ml-1 font-bold ${signedValue < 0 ? 'text-red-400' : 'text-green-400'}`}>
-                        {signedValue}
-                    </span>
+            <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
+                <div className="flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                        <h4 className="text-blue-500 font-bold text-sm uppercase tracking-wide">Inverting Sign</h4>
+                        <p className="text-sm text-blue-200/80 leading-relaxed">
+                            To flip a number's sign (e.g. 5 to -5):
+                            <ol className="list-decimal list-inside ml-1 mt-1 text-white/80">
+                                <li>Invert all bits (0 becomes 1, 1 becomes 0)</li>
+                                <li>Add 1 to the result</li>
+                            </ol>
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
     );
 
     const visualization = (
-        <div className="flex flex-col items-center justify-center h-full gap-10 w-full">
+        <div className="flex flex-col items-center gap-12 w-full">
+            {/* Bit Group */}
+            <div className="flex flex-col items-center gap-2 w-full">
+                <div className="flex justify-between w-full max-w-[340px] md:max-w-[420px] px-2 text-xs font-bold uppercase tracking-widest mb-1">
+                    <span className="text-red-400">Sign Bit (-128)</span>
+                    <span className="text-gray-500">Value Bits</span>
+                </div>
+
+                <div className="flex justify-center w-full scale-90 md:scale-100">
+                    <BitGroup
+                        bits={bits}
+                        onChange={toggleBit}
+                        grouping="byte"
+                        showWeights={true}
+                        // Use a function to color the MSB differently
+                        color={(index) => index === 0 ? 'red' : 'purple'}
+                        // Hacky way to show -128 for first bit weight
+                        weightOffset={0}
+                    />
+                </div>
+            </div>
+
+            {/* Equation */}
+            <div className="w-full max-w-lg bg-black/40 rounded-xl p-6 border border-white/10 flex flex-col items-center gap-4">
+                <div className="text-xs text-gray-500 uppercase tracking-widest">Calculation</div>
+                <div className="flex flex-wrap justify-center gap-x-2 gap-y-1 font-mono text-sm md:text-lg">
+                    <span className={`${bits[0] ? 'text-red-400 font-bold' : 'text-gray-600'}`}>
+                        ({bits[0] ? '1' : '0'} × -128)
+                    </span>
+                    <span className="text-gray-600">+</span>
+                    <span className="text-purple-300">
+                        (Rest of bits)
+                    </span>
+                    <span className="text-white mx-2">=</span>
+                    <span className={`text-2xl font-bold ${signedValue < 0 ? 'text-red-400' : 'text-green-400'}`}>
+                        {signedValue}
+                    </span>
+                </div>
+            </div>
 
             {/* Readouts */}
-            <div className="flex flex-wrap items-center justify-center gap-8 w-full">
-                <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex flex-col items-center min-w-[120px]">
-                    <div className="text-3xl font-mono font-bold text-gray-300">
-                        {unsignedValue}
-                    </div>
-                    <div className="text-[10px] uppercase tracking-widest text-gray-500 mt-1">Unsigned (0-255)</div>
-                </div>
-
-                <ArrowRightLeft className="w-6 h-6 text-gray-600 hidden sm:block" />
-
-                <div className={`bg-white/5 border rounded-xl p-4 flex flex-col items-center min-w-[120px] transition-colors duration-300 ${signedValue < 0 ? 'border-red-500/50 bg-red-500/10' : 'border-green-500/50 bg-green-500/10'}`}>
-                    <div className={`text-3xl font-bold font-mono ${signedValue < 0 ? 'text-red-400' : 'text-green-400'}`}>
-                        {signedValue}
-                    </div>
-                    <div className="text-[10px] uppercase tracking-widest text-gray-500 mt-1">Signed (-128 to 127)</div>
-                </div>
+            <div className="flex gap-6 w-full justify-center">
+                <DataReadout
+                    label="Signed Value"
+                    value={signedValue}
+                    color={signedValue < 0 ? 'text-red-400' : 'text-green-400'}
+                    size="xl"
+                    width="fixed"
+                />
+                <DataReadout
+                    label="Unsigned Value"
+                    value={unsignedValue}
+                    color="text-gray-400"
+                    size="xl"
+                    width="fixed"
+                />
             </div>
-
-            {/* Switches */}
-            <div className="flex flex-wrap justify-center gap-2 lg:gap-3 w-full max-w-5xl px-2">
-                {bits.map((isOn, index) => {
-                    const isSignBit = index === 0;
-                    return (
-                        <motion.button
-                            key={index}
-                            layout
-                            initial={{ opacity: 0, scale: 1 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                            onClick={() => toggleBit(index)}
-                            className={`
-                                flex-shrink-0 relative w-12 h-24 sm:w-14 sm:h-28 rounded-xl flex flex-col items-center justify-between p-2 border transition-all duration-200
-                                group
-                                ${isOn
-                                    ? isSignBit
-                                        ? 'bg-gradient-to-b from-red-500 to-red-700 border-red-400 shadow-[0_0_20px_rgba(248,113,113,0.3)]'
-                                        : 'bg-gradient-to-b from-purple-500 to-purple-700 border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.3)]'
-                                    : 'bg-gradient-to-b from-gray-800 to-gray-900 border-gray-700 shadow-lg hover:border-gray-500'
-                                }
-                            `}
-                        >
-                            {/* Sign Bit Label */}
-                            {isSignBit && (
-                                <div className="absolute -top-6 text-[10px] font-bold text-red-400 uppercase tracking-wider">
-                                    Sign
-                                </div>
-                            )}
-
-                            {/* LED */}
-                            <div className={`w-2 h-2 rounded-full transition-colors duration-200 ${isOn ? 'bg-white shadow-[0_0_8px_white]' : 'bg-black/50'}`} />
-
-                            {/* Icon */}
-                            <Power className={`w-5 h-5 transition-colors duration-200 ${isOn ? 'text-white' : 'text-gray-600'}`} />
-
-                            {/* Place Value */}
-                            <span className={`font-mono text-[10px] mb-1 ${isSignBit ? 'text-red-300 font-bold' : 'text-white/40'}`}>
-                                {isSignBit ? '-128' : Math.pow(2, 7 - index)}
-                            </span>
-                        </motion.button>
-                    );
-                })}
-
-
-            </div>
-
-            <div className="text-center text-gray-500 text-xs max-w-md mx-auto">
-                Notice how flipping the first bit drastically changes the meaning of the number in the Signed world, but just adds/subtracts 128 in the Unsigned world.
-            </div>
-
         </div>
     );
 
     return (
         <ConceptContainer
             title="Two's Complement"
+            hierarchy={["Core Concepts", "Signed Integers"]}
             explanation={explanation}
             visualization={visualization}
-            hierarchy={["Part 1: Computing Foundations", "1.1 Binary & Hardware Basics"]}
-            prerequisites={[{ label: "Binary Numbers", id: "binary-numbers" }]}
-            onNavigate={onNavigate}
-            onBack={onBack}
-            prevConcept={prevConcept}
-            nextConcept={nextConcept}
-            onReset={() => setBits([true, false, false, false, false, false, false, true])}
+            onReset={() => setBits(Array(8).fill(false))}
+            prevConcept={{ id: 'binary-numbers', label: 'Binary Numbers' }}
+            nextConcept={{ id: 'floating-point', label: 'Floating Point' }}
             experiments={[
-                "Turn on ONLY the sign bit. Only the first switch. See standard -128.",
-                "Turn on ALL switches. Unsigned is 255. Signed is -1.",
-                "Make the number -2. (Hint: It's all ones except the last one).",
-                "Start with 1 (00000001). Now Invert all bits (11111110). This is -2. Add 1 (11111111). That is -1. Wait..."
+                "Turn on ONLY the leftmost bit. The value becomes -128.",
+                "Turn on ALL bits. The value becomes -1.",
+                "Make the number 1 (00000001). Then find -1 (11111111)."
             ]}
         />
     );
