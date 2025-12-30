@@ -4,7 +4,7 @@ import { ConceptContainer } from '../components/common/ConceptContainer';
 import { RegisterBox } from '../components/common/RegisterBox';
 import { Cpu, Box, Layers, ArrowRight } from 'lucide-react';
 
-export function WordSize() {
+export function WordSize({ hierarchy, ...props }: any) {
     // State
     const [wordSize, setWordSize] = useState<32 | 64>(32);
     const [isAnimating, setIsAnimating] = useState(false);
@@ -287,7 +287,7 @@ export function WordSize() {
     return (
         <ConceptContainer
             title="Word Size"
-            hierarchy={["Core Concepts", "Computer Architecture"]}
+            hierarchy={hierarchy || ["Core Concepts", "Computer Architecture"]}
             explanation={explanation}
             visualization={visualization}
             onReset={() => {
@@ -295,8 +295,7 @@ export function WordSize() {
                 setIsAnimating(false);
                 setStep(0);
             }}
-            prevConcept={{ id: 'endianness', label: 'Endianness' }}
-            nextConcept={{ id: 'cpu', label: 'The CPU' }}
+            {...props}
             experiments={[
                 "Select '32-bit'. Watch how it takes two trips to fetch the data (High 32, Low 32).",
                 "Select '64-bit'. See it fetch everything in one smooth action.",

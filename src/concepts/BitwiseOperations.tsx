@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 type Operation = 'AND' | 'OR' | 'XOR' | 'NOT' | 'LSHIFT' | 'RSHIFT';
 
-export function BitwiseOperations() {
+export function BitwiseOperations({ hierarchy, ...props }: any) {
     // State
     const [inputA, setInputA] = useState<boolean[]>(Array(8).fill(false)); // 8 bits
     const [inputB, setInputB] = useState<boolean[]>(Array(8).fill(false)); // 8 bits
@@ -193,7 +193,7 @@ export function BitwiseOperations() {
     return (
         <ConceptContainer
             title="Bitwise Operations"
-            hierarchy={["Core Concepts", "Logic Gates"]}
+            hierarchy={hierarchy || ["Core Concepts", "Logic Gates"]}
             explanation={explanation}
             visualization={visualization}
             onReset={() => {
@@ -202,8 +202,7 @@ export function BitwiseOperations() {
                 setOperation('AND');
                 setShiftAmount(1);
             }}
-            prevConcept={{ id: 'floating-point', label: 'Floating Point' }}
-            nextConcept={{ id: 'bit-masking', label: 'Bit Masking' }}
+            {...props}
             experiments={[
                 "Set Input A to 255 (all 1s) and try AND with any Input B.",
                 "Use XOR with the same values for A and B. Result is always 0.",

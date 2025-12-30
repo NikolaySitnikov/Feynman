@@ -6,7 +6,7 @@ import { SegmentedControl } from '../components/common/SegmentedControl';
 import { TextInput } from '../components/common/TextInput';
 import { ArrowDown, Server } from 'lucide-react';
 
-export function Endianness() {
+export function Endianness({ hierarchy, ...props }: any) {
     // State
     const [hexValue, setHexValue] = useState<string>("1A2B3C4D");
     const [endianness, setEndianness] = useState<'BIG' | 'LITTLE'>('BIG');
@@ -189,15 +189,14 @@ export function Endianness() {
     return (
         <ConceptContainer
             title="Endianness"
-            hierarchy={["Core Concepts", "Memory"]}
+            hierarchy={hierarchy || ["Core Concepts", "Memory"]}
             explanation={explanation}
             visualization={visualization}
             onReset={() => {
                 setHexValue("1A2B3C4D");
                 setEndianness('BIG');
             }}
-            prevConcept={{ id: 'bit-masking', label: 'Bit Masking' }}
-            nextConcept={{ id: 'word-size', label: 'Word Size' }}
+            {...props}
             experiments={[
                 "Toggle modes. Watch address 0x00. In Big Endian it holds 1A (MSB). In Little Endian it holds 4D (LSB).",
                 "Try inputting 'AABBCCDD'. It makes the pattern easier to see."

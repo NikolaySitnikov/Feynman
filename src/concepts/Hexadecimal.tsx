@@ -5,7 +5,7 @@ import { DataReadout } from '../components/common/DataReadout';
 import { InputSlider } from '../components/common/InputSlider';
 import { Hash } from 'lucide-react';
 
-export function Hexadecimal() {
+export function Hexadecimal({ hierarchy, ...props }: any) {
     const [value, setValue] = useState<number>(255);
 
     // Convert to bits for the BitGroup visualization
@@ -117,12 +117,11 @@ export function Hexadecimal() {
     return (
         <ConceptContainer
             title="Hexadecimal"
-            hierarchy={["Core Concepts", "Number Systems"]}
+            hierarchy={hierarchy || ["Core Concepts", "Number Systems"]}
             explanation={explanation}
             visualization={visualization}
             onReset={() => setValue(0)}
-            prevConcept={{ id: 'binary-numbers', label: 'Binary Numbers' }}
-            nextConcept={{ id: 'octal', label: 'Octal' }}
+            {...props}
             experiments={[
                 "Set the value to 255. Notice it is FF in Hex.",
                 "Find the Hex value for decimal 10 (0xA).",

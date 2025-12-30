@@ -4,7 +4,7 @@ import { BitGroup } from '../components/common/BitGroup';
 import { DataReadout } from '../components/common/DataReadout';
 import { AlertCircle, Calculator } from 'lucide-react';
 
-export function TwosComplement() {
+export function TwosComplement({ hierarchy, ...props }: any) {
     // 8-bit signed integer
     const [bits, setBits] = useState(Array(8).fill(false));
 
@@ -138,12 +138,11 @@ export function TwosComplement() {
     return (
         <ConceptContainer
             title="Two's Complement"
-            hierarchy={["Core Concepts", "Signed Integers"]}
+            hierarchy={hierarchy || ["Core Concepts", "Signed Integers"]}
             explanation={explanation}
             visualization={visualization}
             onReset={() => setBits(Array(8).fill(false))}
-            prevConcept={{ id: 'binary-numbers', label: 'Binary Numbers' }}
-            nextConcept={{ id: 'floating-point', label: 'Floating Point' }}
+            {...props}
             experiments={[
                 "Turn on ONLY the leftmost bit. The value becomes -128.",
                 "Turn on ALL bits. The value becomes -1.",

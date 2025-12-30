@@ -5,7 +5,7 @@ import { DataReadout } from '../components/common/DataReadout';
 import { InputSlider } from '../components/common/InputSlider';
 import { AlertCircle, ChevronRight, Layers } from 'lucide-react';
 
-export function Byte() {
+export function Byte({ hierarchy, ...props }: any) {
     // We store the byte as a number 0-255 for simpler state handling
     const [value, setValue] = useState(170); // Default pattern: 10101010
 
@@ -147,14 +147,12 @@ export function Byte() {
 
     return (
         <ConceptContainer
-            title="The Byte"
-            hierarchy={["Core Concepts", "Data Fundamentals"]}
+            title="Byte"
+            hierarchy={hierarchy || ["Core Concepts", "Data Fundamentals"]}
             explanation={explanation}
             visualization={visualization}
             onReset={() => setValue(0)}
-            prerequisites={[{ id: 'bit', label: 'The Bit' }]}
-            prevConcept={{ id: 'bit', label: 'The Bit' }}
-            nextConcept={{ id: 'binary-numbers', label: 'Binary Numbers' }}
+            {...props}
             experiments={[
                 "Set all bits to 1 (255) to see the max value.",
                 "Find 'A' in ASCII (Decimal 65).",

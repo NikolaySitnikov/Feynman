@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { ConceptContainer } from '../components/common/ConceptContainer';
 import { BitSwitch } from '../components/common/BitSwitch';
 import { DataReadout } from '../components/common/DataReadout';
-import { AlertTriangle, Lightbulb } from 'lucide-react';
+import { Lightbulb } from 'lucide-react';
+import { AnalogyPanel } from '../components/common/AnalogyPanel';
+import { ConceptHighlight } from '../components/common/ConceptHighlight';
 
-export function Bit() {
+export function Bit({ hierarchy, ...props }: any) {
     const [bits, setBits] = useState([false, false]);
 
     const toggleBit = (index: number) => {
@@ -26,12 +28,12 @@ export function Bit() {
                 <span className="text-gray-500 font-bold mx-1">0 (Off)</span>.
             </p>
 
-            <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                    <Lightbulb className="w-5 h-5 text-yellow-400" />
-                    How Computers "Think"
-                </h3>
-                <p className="text-gray-300 mb-4">
+            <ConceptHighlight
+                title='How Computers "Think"'
+                icon={Lightbulb}
+                color="blue"
+            >
+                <p className="mb-4">
                     Computers don't understand decimal numbers (0-9) like humans do. Instead, they use
                     <span className="text-purple-300 font-bold mx-1">Binary</span> (Base-2),
                     where everything is represented by combinations of bits.
@@ -48,19 +50,17 @@ export function Bit() {
                         <div className="text-xs text-purple-400 mt-1">00, 01, 10, 11</div>
                     </div>
                 </div>
-            </div>
+            </ConceptHighlight>
 
-            <div className="flex gap-4 p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl">
-                <AlertTriangle className="w-6 h-6 text-yellow-500 flex-shrink-0" />
-                <div className="space-y-1">
-                    <h4 className="text-yellow-500 font-bold text-sm uppercase tracking-wide">Analogy</h4>
-                    <p className="text-sm text-yellow-200/80 leading-relaxed">
-                        Think of a bit as a coin. It can land on Heads (1) or Tails (0).
-                        With one coin, you have 2 outcomes. With two coins, you have 4 outcomes (HH, HT, TH, TT).
-                        Every time you add a bit, you <span className="text-white font-bold">double</span> the possible patterns!
-                    </p>
-                </div>
-            </div>
+            <AnalogyPanel title="Analogy">
+                <p>
+                    Think of a bit as a coin. It can land on <span className="text-white font-bold">Heads (1)</span> or <span className="text-white font-bold">Tails (0)</span>.
+                </p>
+                <p className="mt-2">
+                    With one coin, you have 2 outcomes. With two coins, you have 4 outcomes (HH, HT, TH, TT).
+                    Every time you add a bit, you <span className="text-white font-bold">double</span> the possible patterns!
+                </p>
+            </AnalogyPanel>
         </div>
     );
 
@@ -119,12 +119,12 @@ export function Bit() {
 
     return (
         <ConceptContainer
-            title="The Bit"
-            hierarchy={["Core Concepts", "Data Fundamentals"]}
+            title="Bit"
+            hierarchy={hierarchy || ["Core Concepts", "Data Fundamentals"]}
             explanation={explanation}
             visualization={visualization}
             onReset={() => setBits([false, false])}
-            nextConcept={{ id: 'byte', label: 'The Byte' }}
+            {...props}
             experiments={[
                 "Click the switches above to toggle them.",
                 "Find the pattern for the number '3' (both ON).",

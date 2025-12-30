@@ -4,23 +4,7 @@ import { Layout } from './components/Layout';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { getConceptComponent } from './lib/registry';
 
-// Concept definition for order and metadata
-// This list defines the sidebar and navigation order.
-const CONCEPTS = [
-  { id: 'bit', label: 'Bit' },
-  { id: 'byte', label: 'Byte' },
-  { id: 'binary-numbers', label: 'Binary Numbers' },
-  { id: 'hexadecimal', label: 'Hexadecimal' },
-  { id: 'octal', label: 'Octal' },
-  { id: 'twos-complement', label: "Two's Complement" },
-  { id: 'floating-point', label: "Floating Point" },
-  { id: 'bitwise-operations', label: "Bitwise Operations" },
-  { id: 'bit-masking', label: "Bit Masking" },
-  { id: 'endianness', label: "Endianness" },
-  { id: 'word-size', label: 'Word Size' },
-  { id: 'cpu', label: 'CPU' },
-  { id: 'ram', label: 'RAM' }
-];
+import { CONCEPTS, getConceptHierarchy } from './lib/navigation';
 
 function Home() {
   return (
@@ -61,11 +45,21 @@ function ConceptLoader() {
   const prev = index > 0 ? CONCEPTS[index - 1] : null;
   const next = index < CONCEPTS.length - 1 ? CONCEPTS[index + 1] : null;
 
+  const hierarchy = conceptId ? getConceptHierarchy(conceptId) : [];
+
+  // Resolve prerequisites
+  const prerequisites = (concept as any)?.prerequisites?.map((prereqId: string) => {
+    const prereqConcept = CONCEPTS.find(c => c.id === prereqId);
+    return prereqConcept ? { id: prereqId, label: prereqConcept.label } : null;
+  }).filter(Boolean) || [];
+
   const navProps = {
     onNavigate: (id: string) => navigate(`/concepts/${id}`),
     onBack: () => navigate(-1),
     prevConcept: prev,
-    nextConcept: next
+    nextConcept: next,
+    hierarchy,
+    prerequisites
   };
 
   if (!concept) {
@@ -102,7 +96,6 @@ function App() {
     <Layout
       onSelectConcept={(id) => navigate(id ? `/concepts/${id}` : '/')}
       activeConcept={activeConcept}
-      concepts={CONCEPTS} // Pass concepts to layout if needed, or keep hardcoded in sidebar
     >
       <div className="h-full">
         <Routes>

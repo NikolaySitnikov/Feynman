@@ -5,7 +5,7 @@ import { DataReadout } from '../components/common/DataReadout';
 import { Calculator } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export function BinaryNumbers() {
+export function BinaryNumbers({ hierarchy, ...props }: any) {
     const [bits, setBits] = useState([false, false, false, false, false]); // 5 bits
 
     const toggleBit = (index: number) => {
@@ -85,6 +85,7 @@ export function BinaryNumbers() {
                                     animate={{ opacity: 1, scale: 1, y: 0 }}
                                     exit={{ opacity: 0, scale: 0.5, width: 0 }}
                                     className="flex items-center gap-2"
+                                    layout
                                 >
                                     {!isFirstActive && <span className="text-gray-600 font-bold">+</span>}
                                     <span className="bg-purple-500/20 text-purple-300 px-2 py-1 rounded border border-purple-500/30 font-bold shadow-[0_0_10px_rgba(168,85,247,0.2)]">
@@ -132,11 +133,11 @@ export function BinaryNumbers() {
     return (
         <ConceptContainer
             title="Binary Numbers"
-            hierarchy={["Core Concepts", "Binary Math"]}
+            hierarchy={hierarchy || ["Core Concepts", "Binary Math"]}
             explanation={explanation}
             visualization={visualization}
             onReset={() => setBits(Array(5).fill(false))}
-            nextConcept={{ id: 'hexadecimal', label: 'Hexadecimal' }}
+            {...props}
             experiments={[
                 "Make the number 31 (all bits ON).",
                 "Make the number 16 (only the first bit ON).",

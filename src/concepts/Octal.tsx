@@ -4,7 +4,7 @@ import { BitGroup } from '../components/common/BitGroup';
 import { DataReadout } from '../components/common/DataReadout';
 import { Hash } from 'lucide-react';
 
-export function Octal() {
+export function Octal({ hierarchy, ...props }: any) {
     // 9 bits to show 3 Octal digits (3 groups of 3)
     const [bits, setBits] = useState<boolean[]>(Array(9).fill(false));
 
@@ -145,12 +145,13 @@ export function Octal() {
     return (
         <ConceptContainer
             title="Octal (Base-8)"
-            hierarchy={["Core Concepts", "Number Systems"]}
+            hierarchy={hierarchy || ["Core Concepts", "Number Systems"]}
             explanation={explanation}
             visualization={visualization}
             onReset={() => setBits(Array(9).fill(false))}
-            prevConcept={{ id: 'hexadecimal', label: 'Hexadecimal' }}
-            nextConcept={{ id: 'floating-point', label: 'Floating Point' }}
+            // Pass the rest of the props (navProps from App)
+            {...props}
+            // Explicitly defined experiments are still local
             experiments={[
                 "Make the number 777 (all bits ON). Decimal 511.",
                 "Create 'chmod 755': 111 101 101.",

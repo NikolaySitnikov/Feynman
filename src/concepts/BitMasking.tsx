@@ -19,7 +19,7 @@ const FLAGS = [
 
 type MaskMode = 'SET' | 'CLEAR' | 'TOGGLE' | 'CHECK';
 
-export function BitMasking() {
+export function BitMasking({ hierarchy, ...props }: any) {
     // State
     const [userFlags, setUserFlags] = useState<number>(0); // Initial: 0 (No permissions)
     const [mask, setMask] = useState<number>(1); // Initial mask: Bit 0
@@ -199,7 +199,7 @@ export function BitMasking() {
     return (
         <ConceptContainer
             title="Bit Masking"
-            hierarchy={["Core Concepts", "Logic Gates"]}
+            hierarchy={hierarchy || ["Core Concepts", "Logic Gates"]}
             explanation={explanation}
             visualization={visualization}
             onReset={() => {
@@ -207,8 +207,7 @@ export function BitMasking() {
                 setMask(1);
                 setMode('SET');
             }}
-            prevConcept={{ id: 'bitwise-operations', label: 'Bitwise Ops' }}
-            nextConcept={{ id: 'endianness', label: 'Endianness' }}
+            {...props}
             experiments={[
                 "Start empty. Create a 'Super User' mask (ADMIN + WRITE + READ) and SET it.",
                 "Give yourself all permissions. Mask 'DELETE' and 'ADMIN'. Use CLEAR to remove them.",

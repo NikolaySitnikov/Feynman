@@ -3,7 +3,7 @@ import { ConceptContainer } from '../components/common/ConceptContainer';
 import { BitGroup } from '../components/common/BitGroup';
 import { DataReadout } from '../components/common/DataReadout';
 
-export function FloatingPoint() {
+export function FloatingPoint({ hierarchy, ...props }: any) {
     // 32 bits: 1 Sign, 8 Exponent, 23 Mantissa
     // We'll manage them as a single array for easier math, or separate checks?
     // Let's keep a single array to be true to "32-bit word".
@@ -217,7 +217,7 @@ export function FloatingPoint() {
     return (
         <ConceptContainer
             title="Floating Point"
-            hierarchy={["Core Concepts", "Real Numbers"]}
+            hierarchy={hierarchy || ["Core Concepts", "Real Numbers"]}
             explanation={explanation}
             visualization={visualization}
             deepDive={deepDive}
@@ -226,8 +226,7 @@ export function FloatingPoint() {
                 for (let i = 1; i <= 7; i++) initial[i] = true;
                 setBits(initial);
             }}
-            prevConcept={{ id: 'octal', label: 'Octal' }}
-            nextConcept={{ id: 'bitwise-operations', label: 'Bitwise Operations' }}
+            {...props}
             experiments={[
                 "Make the number Negative by toggling the first bit (Sign).",
                 "Create 'Infinity' by setting all Exponent bits to 1, and Mantissa to 0.",

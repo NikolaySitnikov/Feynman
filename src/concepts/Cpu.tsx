@@ -40,7 +40,7 @@ const PROGRAM: RunnableInstruction[] = [
     }
 ];
 
-export function Cpu() {
+export function Cpu({ hierarchy, ...props }: any) {
     const [pc, setPc] = useState<number>(0); // Program Counter
     const [registers, setRegisters] = useState<RegisterTokens>({ A: 0, B: 0 });
     const [isExecuting, setIsExecuting] = useState(false);
@@ -229,13 +229,12 @@ export function Cpu() {
 
     return (
         <ConceptContainer
-            title="The CPU"
-            hierarchy={["Core Concepts", "Computer Architecture"]}
+            title="CPU"
+            hierarchy={hierarchy || ["Core Concepts", "Computer Architecture"]}
             explanation={explanation}
             visualization={visualization}
             onReset={reset}
-            prevConcept={{ id: 'word-size', label: 'Word Size' }}
-            nextConcept={{ id: 'ram', label: 'System RAM' }}
+            {...props}
             experiments={[
                 "Step through the code. Watch 'AX' change to 5, then 'BX' to 3.",
                 "See the ADD instruction. Watch the ALU flash yellow as it calculates 5 + 3 = 8.",

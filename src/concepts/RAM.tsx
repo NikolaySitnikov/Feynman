@@ -4,7 +4,7 @@ import { MemoryGrid } from '../components/common/MemoryGrid';
 import { Zap, Database, Search, Pencil } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 
-export function RAM() {
+export function RAM({ hierarchy, ...props }: any) {
     const [memory, setMemory] = useState<string[]>(Array(16).fill("00")); // Increased to 16 for better grid look
     const [selectedAddress, setSelectedAddress] = useState<number | null>(null);
     const [isPowered, setIsPowered] = useState(true);
@@ -201,7 +201,7 @@ export function RAM() {
     return (
         <ConceptContainer
             title="RAM"
-            hierarchy={["Core Concepts", "Computer Architecture"]}
+            hierarchy={hierarchy || ["Core Concepts", "Computer Architecture"]}
             explanation={explanation}
             visualization={visualization}
             onReset={() => {
@@ -209,8 +209,7 @@ export function RAM() {
                 setIsPowered(true);
                 setSelectedAddress(null);
             }}
-            prevConcept={{ id: 'cpu', label: 'The CPU' }}
-            nextConcept={null} // End of Batch 4? Or link to next if any.
+            {...props}
             experiments={[
                 "Select any 'mailbox' (address) in the grid.",
                 "Write a Hex value (like FF or 42) into it.",
