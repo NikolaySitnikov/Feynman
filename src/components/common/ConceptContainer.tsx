@@ -38,30 +38,56 @@ export function ConceptContainer({
         <div className="flex flex-col h-full max-w-[1600px] mx-auto p-4 md:p-6 gap-6">
 
             {/* 1. Header Area */}
-            <header className="flex flex-col gap-2">
-                {/* Breadcrumbs */}
-                <div className="flex items-center gap-2 text-xs md:text-sm text-gray-500 mb-1">
-                    {hierarchy.map((item, i) => (
-                        <React.Fragment key={i}>
-                            <span className="hover:text-gray-300 transition-colors cursor-default">{item}</span>
-                            {i < hierarchy.length - 1 && <span className="opacity-30">/</span>}
-                        </React.Fragment>
-                    ))}
-                    <span className="opacity-30">/</span>
-                    <span className="text-purple-400 font-bold">{title}</span>
-                </div>
-
-                <div className="flex items-center justify-between">
+            <header className="flex flex-col gap-4 mb-2">
+                {/* Top Row: Back + Breadcrumbs */}
+                <div className="flex flex-col md:flex-row md:items-center gap-4 text-xs font-mono tracking-widest uppercase text-gray-500">
                     <div className="flex items-center gap-4">
                         {onBack && (
-                            <button onClick={onBack} className="p-2 hover:bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors">
-                                <ArrowLeft className="w-5 h-5" />
+                            <button
+                                onClick={onBack}
+                                className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors group"
+                            >
+                                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                                <span>Back</span>
                             </button>
                         )}
-                        <h1 className="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60">
-                            {title}
-                        </h1>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                            {hierarchy.map((item, i) => (
+                                <React.Fragment key={i}>
+                                    {i > 0 && <span className="opacity-30">/</span>}
+                                    <span className={i === hierarchy.length - 1 ? "text-gray-300" : ""}>
+                                        {item}
+                                    </span>
+                                </React.Fragment>
+                            ))}
+
+                            {/* Prerequisites inline with breadcrumbs */}
+                            {prerequisites && prerequisites.length > 0 && (
+                                <>
+                                    <div className="w-px h-3 bg-white/10 mx-2" />
+                                    <span className="opacity-50">Prereq:</span>
+                                    {prerequisites.map((p) => (
+                                        <button
+                                            key={p.id}
+                                            onClick={() => onNavigate && onNavigate(p.id)}
+                                            className="px-1.5 py-0.5 bg-white/5 hover:bg-white/10 rounded text-purple-300 border border-purple-500/20 transition-colors"
+                                        >
+                                            {p.label}
+                                        </button>
+                                    ))}
+                                </>
+                            )}
+                        </div>
                     </div>
+                </div>
+
+                {/* Title Row */}
+                <div>
+                    <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
+                        {title}
+                    </h1>
+                    <div className="h-1 w-20 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full mt-3" />
                 </div>
             </header>
 
