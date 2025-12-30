@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, BrainCircuit, ChevronRight, ChevronDown, PanelLeft } from 'lucide-react';
+import { BookOpen, BrainCircuit, ChevronRight, ChevronDown, PanelLeft, Menu, X } from 'lucide-react';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -95,6 +95,8 @@ export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps
         setExpandedSections(next);
     };
 
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
     return (
         <div className="min-h-screen bg-[#0d0d0d] text-gray-100 font-sans selection:bg-purple-500/30">
             {/* Background Gradients */}
@@ -103,9 +105,89 @@ export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps
                 <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-900/10 rounded-full blur-[128px]" />
             </div>
 
-            <div className="relative z-10 flex h-screen overflow-hidden">
-                {/* Sidebar */}
-                {/* Sidebar */}
+            <div className="relative z-10 flex flex-col md:flex-row h-screen overflow-hidden">
+
+                {/* MOBILE HEADER (Visible only on small screens) */}
+                <header className="md:hidden h-16 border-b border-white/5 bg-black/40 backdrop-blur-xl flex items-center justify-between px-4 shrink-0 z-20">
+                    <div className="flex items-center gap-3">
+                        <BrainCircuit className="w-6 h-6 text-purple-400" />
+                        <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-blue-400">
+                            Feynman
+                        </span>
+                    </div>
+                    <button
+                        onClick={() => setIsMobileMenuOpen(true)}
+                        className="p-2 text-gray-400 hover:text-white"
+                    >
+                        <Menu className="w-6 h-6" />
+                    </button>
+                </header>
+
+                {/* MOBILE MENU OVERLAY */}
+                {isMobileMenuOpen && (
+                    <div className="fixed inset-0 z-50 bg-[#0d0d0d] flex flex-col animate-in fade-in duration-200">
+                        {/* Mobile Menu Header */}
+                        <div className="h-16 px-4 border-b border-white/5 flex items-center justify-between bg-black/20">
+                            <div className="flex items-center gap-3">
+                                <BrainCircuit className="w-6 h-6 text-purple-400" />
+                                <span className="text-xl font-bold text-white">Menu</span>
+                            </div>
+                            <button
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="p-2 text-gray-400 hover:text-white"
+                            >
+                                <X className="w-6 h-6" />
+                            </button>
+                        </div>
+
+                        {/* Mobile Menu Content */}
+                        <nav className="flex-1 p-4 space-y-6 overflow-y-auto">
+                            {CHAPTERS.map((chapter) => (
+                                <div key={chapter.id} className="space-y-3">
+                                    <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 pl-2">
+                                        {chapter.title}
+                                    </h3>
+                                    <div className="space-y-4 pl-2">
+                                        {chapter.sections.map((section) => (
+                                            <div key={section.id} className="space-y-2">
+                                                <h4 className="text-xs font-semibold text-gray-400/80 uppercase tracking-wider pl-1">
+                                                    {section.title}
+                                                </h4>
+                                                <div className="space-y-1 pl-3 border-l border-white/5 ml-1">
+                                                    {section.items.map((item) => {
+                                                        const Icon = item.icon;
+                                                        const isActive = activeConcept === item.id;
+                                                        return (
+                                                            <button
+                                                                key={item.id}
+                                                                onClick={() => {
+                                                                    onSelectConcept(item.id);
+                                                                    setIsMobileMenuOpen(false);
+                                                                }}
+                                                                className={`
+                                                                    w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors
+                                                                    ${isActive
+                                                                        ? 'bg-purple-500/10 text-purple-400 border border-purple-500/20'
+                                                                        : 'text-gray-400 hover:bg-white/5 hover:text-white'
+                                                                    }
+                                                                `}
+                                                            >
+                                                                <Icon className={`w-5 h-5 ${isActive ? 'text-purple-400' : 'text-gray-500'}`} />
+                                                                {item.label}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </nav>
+                    </div>
+                )}
+
+                {/* DESKTOP SIDEBAR */}
                 <aside
                     onClick={() => isCollapsed && setIsCollapsed(false)}
                     className={`
