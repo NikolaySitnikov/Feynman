@@ -1,13 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Calculator, Zap, ArrowRight, RotateCcw } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { ConceptContainer } from '../components/common/ConceptContainer';
 
 // --- Visualization Component ---
 
-function BinaryVisualizer() {
-    const [value, setValue] = useState(42);
+interface BinaryVisualizerProps {
+    value: number;
+    setValue: (v: number | ((prev: number) => number)) => void;
+}
 
+function BinaryVisualizer({ value, setValue }: BinaryVisualizerProps) {
     // Create array of 8 bits (powers of 2)
     const bits = Array.from({ length: 8 }, (_, i) => {
         const power = 7 - i;
@@ -125,10 +128,13 @@ function BinaryVisualizer() {
 // --- Main Concept Component ---
 
 export default function BinaryNumbers(props: any) {
+    const [value, setValue] = useState(42);
+
     return (
         <ConceptContainer
             {...props}
             title="Binary Number System"
+            onReset={() => setValue(42)}
             explanation={
                 <>
                     <div className="space-y-8">
@@ -195,7 +201,7 @@ export default function BinaryNumbers(props: any) {
                     </div>
                 </>
             }
-            visualization={<BinaryVisualizer />}
+            visualization={<BinaryVisualizer value={value} setValue={setValue} />}
             experiments={[
                 "Make the number 255. Note how every single bit must be turned ON.",
                 "Make the number 1. Note how only the right-most bit is ON.",

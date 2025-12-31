@@ -149,8 +149,6 @@ export function ConceptContainer({
                     <div className="mt-16 pt-8 border-t border-white/5">
                         <InteractiveTrigger
                             onClick={() => setIsFullScreen(true)}
-                            label="Ready to Explore?"
-                            subLabel="Launch Interactive Mode"
                         />
                     </div>
                 )}

@@ -11,8 +11,8 @@ interface InteractiveTriggerProps {
 export function InteractiveTrigger({
     onClick,
     className = "",
-    label = "Interactive Mode",
-    subLabel = "Launch Simulation"
+    label = "Ready to Explore?",
+    subLabel = "Launch Interactive Mode"
 }: InteractiveTriggerProps) {
     return (
         <div className={`flex justify-center my-12 ${className}`}>
