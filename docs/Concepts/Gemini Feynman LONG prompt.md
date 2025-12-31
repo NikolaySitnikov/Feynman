@@ -145,6 +145,26 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 ### UI/UX Design System
 
+> [!IMPORTANT]
+> **MANDATORY IMPLEMENTATION PATTERN**
+> You MUST use the `ConceptPageTemplate` to ensure navigation props are passed correctly.
+>
+> ```tsx
+> import type { ConceptPageProps } from '../types'; // Adjust path
+> 
+> export function ConceptName({ hierarchy, ...props }: ConceptPageProps) {
+>   // ...
+>   return (
+>     <ConceptContainer 
+>       {...props} // CRITICAL: Must spread props for navigation headers/back buttons
+>       // ...
+>     />
+>   )
+> }
+> ```
+
+### UI/UX Design System
+
 ```
 COLOR PALETTE (Dark Mode Primary):
 ─────────────────────────────────

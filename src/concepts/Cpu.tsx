@@ -1,244 +1,115 @@
 import { useState } from 'react';
+import type { ConceptPageProps } from './types';
 import { ConceptContainer } from '../components/common/ConceptContainer';
-import { RegisterBox } from '../components/common/RegisterBox';
-import { ProgramListing, type Instruction } from '../components/common/ProgramListing';
-import { Cpu as CpuIcon, Play, Calculator, Database, RotateCcw } from 'lucide-react';
+import { InteractiveTrigger } from '../components/common/InteractiveTrigger';
+import { CpuVisualizer } from './components/CpuVisualizer';
+import { Cpu as CpuIcon, Zap } from 'lucide-react';
 
-type RegisterTokens = {
-    A: number;
-    B: number;
-};
-
-type RunnableInstruction = Instruction & {
-    execute: (regs: RegisterTokens) => RegisterTokens;
-};
-
-const PROGRAM: RunnableInstruction[] = [
-    {
-        id: 0,
-        code: "MOV A, 5",
-        description: "Load number 5 into Register A",
-        execute: (regs) => ({ ...regs, A: 5 })
-    },
-    {
-        id: 1,
-        code: "MOV B, 3",
-        description: "Load number 3 into Register B",
-        execute: (regs) => ({ ...regs, B: 3 })
-    },
-    {
-        id: 2,
-        code: "ADD A, B",
-        description: "Add value of B to A",
-        execute: (regs) => ({ ...regs, A: regs.A + regs.B })
-    },
-    {
-        id: 3,
-        code: "SUB A, 2",
-        description: "Subtract number 2 from A",
-        execute: (regs) => ({ ...regs, A: regs.A - 2 })
-    }
-];
-
-export function Cpu({ hierarchy, ...props }: any) {
-    const [pc, setPc] = useState<number>(0); // Program Counter
-    const [registers, setRegisters] = useState<RegisterTokens>({ A: 0, B: 0 });
-    const [isExecuting, setIsExecuting] = useState(false);
-    const [highlightAlu, setHighlightAlu] = useState(false);
-
-    const reset = () => {
-        setPc(0);
-        setRegisters({ A: 0, B: 0 });
-        setIsExecuting(false);
-        setHighlightAlu(false);
-    };
-
-    const step = () => {
-        if (pc >= PROGRAM.length) return;
-
-        setIsExecuting(true);
-
-        // Simulate "Fetch-Decode-Execute" delay visually
-        setTimeout(() => {
-            const instruction = PROGRAM[pc];
-
-            // Highlight ALU for math ops
-            if (instruction.code.startsWith('ADD') || instruction.code.startsWith('SUB')) {
-                setHighlightAlu(true);
-                setTimeout(() => setHighlightAlu(false), 400);
-            }
-
-            setRegisters(prev => instruction.execute(prev));
-            setPc(prev => prev + 1);
-            setIsExecuting(false);
-        }, 500);
-    };
+export function Cpu({ hierarchy, ...props }: ConceptPageProps) {
+    const [isInteractiveOpen, setIsInteractiveOpen] = useState(false);
 
     const explanation = (
-        <>
-            <p className="text-lg text-gray-300 leading-relaxed">
-                The <span className="text-white font-bold">CPU</span> executes instructions one by one.
-                It follows the <strong>Fetch-Decode-Execute</strong> cycle.
-            </p>
-
-            <div className="grid grid-cols-1 gap-4">
-                <div className="bg-purple-500/10 border border-purple-500/20 p-4 rounded-xl">
-                    <h4 className="font-bold text-purple-300 mb-2 flex items-center gap-2">
-                        <Database className="w-4 h-4" /> Registers
-                    </h4>
-                    <p className="text-sm text-gray-400">
-                        Tiny, super-fast storage spots inside the CPU.
-                        We manipulate data here (e.g., <code className="bg-purple-500/20 px-1 rounded text-purple-200">A</code>, <code className="bg-purple-500/20 px-1 rounded text-purple-200">B</code>).
-                    </p>
+        <div className="space-y-8">
+            <section>
+                <div className="flex items-center gap-2 mb-4 text-purple-400 font-bold uppercase tracking-widest text-xs">
+                    <span className="p-1 rounded bg-purple-500/10"><CpuIcon className="w-4 h-4" /></span>
+                    The Problem
                 </div>
-
-                <div className="bg-green-500/10 border border-green-500/20 p-4 rounded-xl">
-                    <h4 className="font-bold text-green-300 mb-2 flex items-center gap-2">
-                        <Play className="w-4 h-4" /> Program Counter (PC)
-                    </h4>
-                    <p className="text-sm text-gray-400">
-                        Tracks <em>which instruction</em> to run next. It increments automatically after each step.
-                    </p>
-                </div>
-            </div>
-
-            <div className="p-4 bg-white/5 rounded-xl border border-white/10 text-sm text-gray-400">
-                <p>
-                    <strong>Note:</strong> Real CPUs run billions of steps per second (GHz).
-                    Our simulation runs slowly so you can see the magic happen!
+                <h3 className="text-2xl font-bold text-white mb-4">Static Code cannot "Run" Itself</h3>
+                <p className="text-lg text-gray-300">
+                    Imagine you have written a perfect recipe for a cake. You leave it on the kitchen counter.
+                    Does the cake bake itself? No. The paper just sits there.
+                    You need a <strong>Chef</strong>. Someone active who can read the recipe step-by-step,
+                    crack the eggs, and stir the flour.
                 </p>
-            </div>
-        </>
-    );
+                <p className="mt-4 text-gray-300">
+                    In a computer, your code (the recipe) sits in Memory. It's just dead data.
+                    The <strong>CPU</strong> (Central Processing Unit) is the Chef. It is the component that brings the code to life.
+                </p>
+            </section>
 
-    const visualization = (
-        <div className="flex flex-col h-full gap-8 max-w-5xl mx-auto w-full">
-            {/* The Chip Visual */}
-            <div className="relative bg-black/20 rounded-3xl border border-white/5 p-8 flex flex-col items-center gap-8 overflow-hidden">
-                {/* Decorative circuit lines */}
-                <div className="absolute inset-0 opacity-5 pointer-events-none bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white to-transparent" />
+            <section className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
+                    <Zap className="w-5 h-5 text-yellow-400" />
+                    The Core Idea
+                </h3>
+                <p className="text-gray-300">
+                    The CPU is the "Brain" that fetches instructions from memory one by one and executes them.
+                    It follows a relentless cycle: <strong>Fetch, Decode, Execute</strong>.
+                </p>
+            </section>
 
-                <div className="relative z-10 w-full max-w-2xl bg-gray-900/80 border border-white/10 rounded-2xl p-6 shadow-2xl backdrop-blur-sm">
-                    {/* Chip Header */}
-                    <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-6">
-                        <div className="flex items-center gap-3">
-                            <div className="bg-purple-500/20 p-2 rounded-lg">
-                                <CpuIcon className="w-6 h-6 text-purple-400" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-white tracking-wide">SIM-CPU 8</h3>
-                                <div className="text-[10px] text-gray-500 font-mono uppercase tracking-widest">8-bit Architecture</div>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-2 bg-black/40 px-3 py-1.5 rounded-full border border-white/5">
-                            <div className={`w-2 h-2 rounded-full transition-colors ${isExecuting ? 'bg-green-500 animate-pulse' : 'bg-red-500/50'}`} />
-                            <span className="text-xs font-mono font-bold text-gray-400">{isExecuting ? 'BUSY' : 'IDLE'}</span>
-                        </div>
+            <section>
+                <h3 className="text-2xl font-bold text-white mb-4">The "Loop" of Life</h3>
+                <p className="text-gray-300 mb-6">
+                    Even the most powerful supercomputer in the world does the same three simple things, billions of times a second:
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="bg-blue-500/10 border border-blue-500/20 p-4 rounded-xl">
+                        <div className="text-blue-400 font-bold mb-2">1. FETCH</div>
+                        <p className="text-sm text-gray-400">"What's the next instruction?" The CPU reads the next line from memory.</p>
                     </div>
-
-                    {/* Internal Components Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-
-                        {/* Control Unit */}
-                        <div className="flex flex-col gap-3">
-                            <span className="text-[10px] uppercase tracking-widest text-gray-500 font-bold ml-1">Control Unit</span>
-                            <div className="bg-black/30 rounded-xl p-4 border border-white/5 flex items-center justify-between">
-                                <span className="text-sm text-gray-400 font-bold">Program Counter (PC)</span>
-                                <span className="font-mono text-xl font-bold text-green-400">{pc}</span>
-                            </div>
-                        </div>
-
-                        {/* ALU */}
-                        <div className="flex flex-col gap-3">
-                            <span className="text-[10px] uppercase tracking-widest text-gray-500 font-bold ml-1">ALU</span>
-                            <div className={`
-                                bg-black/30 rounded-xl p-4 border transition-all duration-300 flex items-center gap-4
-                                ${highlightAlu ? 'border-yellow-500/50 bg-yellow-500/10 shadow-[0_0_20px_rgba(234,179,8,0.1)]' : 'border-white/5'}
-                             `}>
-                                <Calculator className={`w-6 h-6 ${highlightAlu ? 'text-yellow-400' : 'text-gray-600'}`} />
-                                <div className="flex flex-col">
-                                    <span className={`text-sm font-bold transition-colors ${highlightAlu ? 'text-yellow-200' : 'text-gray-400'}`}>Arithmetic Unit</span>
-                                    <span className="text-[10px] text-gray-500">Add / Sub / Logic</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Register Bank */}
-                        <div className="col-span-1 md:col-span-2 flex flex-col gap-3">
-                            <span className="text-[10px] uppercase tracking-widest text-gray-500 font-bold ml-1">General Purpose Registers</span>
-                            <div className="grid grid-cols-2 gap-4">
-                                <RegisterBox
-                                    name="AX"
-                                    value={registers.A}
-                                    active={isExecuting} // Simple active state for generic activity
-                                    description="Accumulator"
-                                    color="text-purple-300"
-                                />
-                                <RegisterBox
-                                    name="BX"
-                                    value={registers.B}
-                                    active={isExecuting}
-                                    description="Base Register"
-                                    color="text-blue-300"
-                                />
-                            </div>
-                        </div>
+                    <div className="bg-purple-500/10 border border-purple-500/20 p-4 rounded-xl">
+                        <div className="text-purple-400 font-bold mb-2">2. DECODE</div>
+                        <p className="text-sm text-gray-400">"What does this mean?" It figures out that <code className="text-white">ADD</code> means "Add two numbers".</p>
+                    </div>
+                    <div className="bg-green-500/10 border border-green-500/20 p-4 rounded-xl">
+                        <div className="text-green-400 font-bold mb-2">3. EXECUTE</div>
+                        <p className="text-sm text-gray-400">"Do it!" It performs the math or moves the data.</p>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            {/* Bottom Controls */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Program Listing */}
-                <div className="lg:col-span-2">
-                    <ProgramListing
-                        instructions={PROGRAM}
-                        currentLine={pc}
-                        className="h-full min-h-[250px]"
-                    />
+            <section className="py-8">
+                <div className="flex flex-col items-center justify-center text-center space-y-4">
+                    <h3 className="text-2xl font-bold text-white">See the Cycle in Action</h3>
+                    <p className="text-gray-400 max-w-lg">
+                        We've slowed down the CPU so you can watch every step.
+                        Run a simple program to see how registers and the ALU work together.
+                    </p>
+                    <div className="w-full max-w-md">
+                        <InteractiveTrigger onClick={() => setIsInteractiveOpen(true)} />
+                    </div>
                 </div>
+            </section>
 
-                {/* Actions */}
-                <div className="flex flex-col gap-4 bg-white/5 rounded-2xl border border-white/10 p-6 h-full justify-center">
-                    <button
-                        onClick={step}
-                        disabled={isExecuting || pc >= PROGRAM.length}
-                        className={`
-                            w-full py-4 rounded-xl font-bold text-lg shadow-lg transition-all flex items-center justify-center gap-3
-                            ${pc >= PROGRAM.length
-                                ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
-                                : 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:shadow-purple-500/25 active:scale-95'
-                            }
-                        `}
-                    >
-                        <Play className="w-5 h-5 fill-current" />
-                        {pc >= PROGRAM.length ? 'Program Finished' : 'Execute Step'}
-                    </button>
-
-                    <button
-                        onClick={reset}
-                        className="w-full py-3 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white border border-white/5 transition-all flex items-center justify-center gap-2 font-medium"
-                    >
-                        <RotateCcw className="w-4 h-4" />
-                        Reset Simulation
-                    </button>
-                </div>
-            </div>
+            <section>
+                <h3 className="text-2xl font-bold text-white mb-4">Components of the Chef</h3>
+                <p className="text-gray-300 mb-4">
+                    Inside the CPU, there are a few key helpers:
+                </p>
+                <ul className="space-y-4">
+                    <li className="flex gap-4 p-4 bg-white/5 rounded-xl border border-white/10">
+                        <div className="font-bold text-white min-w-[120px]">Control Unit</div>
+                        <div className="text-gray-400">The "Manager". It directs traffic, telling data where to go and when.</div>
+                    </li>
+                    <li className="flex gap-4 p-4 bg-white/5 rounded-xl border border-white/10">
+                        <div className="font-bold text-white min-w-[120px]">ALU</div>
+                        <div className="text-gray-400">The "Calculator". Arithmetic Logic Unit. It does the math (Add, Subtract) and logic checks.</div>
+                    </li>
+                    <li className="flex gap-4 p-4 bg-white/5 rounded-xl border border-white/10">
+                        <div className="font-bold text-white min-w-[120px]">Registers</div>
+                        <div className="text-gray-400">The "Pockets". Tiny, super-fast storage spots right inside the CPU for holding numbers while working on them.</div>
+                    </li>
+                </ul>
+            </section>
         </div>
     );
 
     return (
         <ConceptContainer
             title="CPU"
-            hierarchy={hierarchy || ["Core Concepts", "Computer Architecture"]}
+            hierarchy={hierarchy}
             explanation={explanation}
-            visualization={visualization}
-            onReset={reset}
+            visualization={<CpuVisualizer />}
+            isInteractiveOpen={isInteractiveOpen}
+            onInteractiveOpen={setIsInteractiveOpen}
             {...props}
             experiments={[
-                "Step through the code. Watch 'AX' change to 5, then 'BX' to 3.",
-                "See the ADD instruction. Watch the ALU flash yellow as it calculates 5 + 3 = 8.",
-                "Notice the Program Counter (PC) always points to the *next* instruction."
+                "Run the program step-by-step.",
+                "Observe the Control Unit decoding the instruction.",
+                "Watch the ALU light up only during math operations (ADD/SUB).",
+                "See how the PC (Program Counter) automatically increments."
             ]}
         />
     );
