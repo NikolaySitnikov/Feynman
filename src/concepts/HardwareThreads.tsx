@@ -87,9 +87,9 @@ export default function HardwareThreads({ hierarchy, ...props }: ConceptPageProp
             hierarchy={hierarchy}
             // Optional: deep dive or experiments could be added here
             experiments={[
-                "Run Single Thread mode: Notice how often the CPU shows 'IDLE' (gray).",
-                "Run Hyper-Threading mode: Notice the CPU almost never idles.",
-                "Observe the queue: The CPU alternates automatically when one thread hits a 'Memory' block."
+                "Run Single Thread mode: Notice the empty gaps in the 'CPU Output' stream whenever Thread A has a gap.",
+                "Enable Hyper-Threading: Watch how Thread B (Orange) instantly fills every gap left by Thread A.",
+                "Adjust Density: Lower the density of Thread A and observe how Thread B picks up the slack to keep efficiency high."
             ]}
             {...props}
         />
