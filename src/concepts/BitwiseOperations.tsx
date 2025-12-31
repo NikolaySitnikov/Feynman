@@ -1,213 +1,124 @@
-import { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { ConceptContainer } from '../components/common/ConceptContainer';
-import { BitGroup } from '../components/common/BitGroup';
-import { InputSlider } from '../components/common/InputSlider';
-import { SegmentedControl } from '../components/common/SegmentedControl';
-import { AnimatePresence, motion } from 'framer-motion';
+import { InteractiveTrigger } from '../components/common/InteractiveTrigger';
+import BitwiseVisualizer from './components/BitwiseVisualizer';
 
-type Operation = 'AND' | 'OR' | 'XOR' | 'NOT' | 'LSHIFT' | 'RSHIFT';
-
-export function BitwiseOperations({ hierarchy, ...props }: any) {
-    // State
-    const [inputA, setInputA] = useState<boolean[]>(Array(8).fill(false)); // 8 bits
-    const [inputB, setInputB] = useState<boolean[]>(Array(8).fill(false)); // 8 bits
-    const [operation, setOperation] = useState<Operation>('AND');
-    const [shiftAmount, setShiftAmount] = useState<number>(1);
-
-    // Helpers
-    const toggleBit = (setter: React.Dispatch<React.SetStateAction<boolean[]>>, current: boolean[], index: number) => {
-        const newBits = [...current];
-        newBits[index] = !newBits[index];
-        setter(newBits);
-    };
-
-    const bitsToNumber = (bits: boolean[]) => {
-        return bits.reduce((acc, bit, index) => {
-            return acc + (bit ? Math.pow(2, 7 - index) : 0);
-        }, 0);
-    };
-
-    const numberToBits = (num: number): boolean[] => {
-        const bits = [];
-        for (let i = 7; i >= 0; i--) {
-            bits.push(((num >> i) & 1) === 1);
-        }
-        return bits;
-    };
-
-    // Logic
-    const resultBits = useMemo(() => {
-        const valA = bitsToNumber(inputA);
-        const valB = bitsToNumber(inputB);
-        let res = 0;
-
-        switch (operation) {
-            case 'AND': res = valA & valB; break;
-            case 'OR': res = valA | valB; break;
-            case 'XOR': res = valA ^ valB; break;
-            case 'NOT': res = ~valA; break;
-            case 'LSHIFT': res = valA << shiftAmount; break;
-            case 'RSHIFT': res = valA >> shiftAmount; break;
-        }
-
-        // Mask to 8 bits
-        return numberToBits(res & 0xFF);
-    }, [inputA, inputB, operation, shiftAmount]);
-
-    const isUnary = ['NOT', 'LSHIFT', 'RSHIFT'].includes(operation);
-    const isShift = ['LSHIFT', 'RSHIFT'].includes(operation);
+export function BitwiseOperations(props: any) {
+    const [isInteractiveOpen, setIsInteractiveOpen] = useState(false);
 
     const explanation = (
         <>
-            <p className="text-lg text-gray-300 leading-relaxed">
-                <span className="text-purple-400 font-bold">Bitwise operations</span> manipulate individual bits directly.
-                They are the fundamental building blocks of CPU logic.
-            </p>
+            {/* 1. The Problem */}
+            <div className="mb-12">
+                <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm font-mono">01</span>
+                    The Problem
+                </h2>
+                <p>
+                    Imagine you're controlling a spaceship. It doesn't have one big "DO EVERYTHING" button. It has thousands of tiny switches: engines on/off, shields up/down, oxygen flow, gravity adjusters.
+                </p>
+                <p className="mt-4">
+                    In a computer, we often pack these "switches" into a single chunk of memory to save space. A single 8-bit byte can hold 8 different True/False flags.
+                </p>
+                <p className="mt-4 font-bold text-white">
+                    But here's the hard part: How do you flip <em>just the 3rd switch</em> without touching the others?
+                </p>
+                <p className="mt-4">
+                    If you just write a number like <code className="text-purple-300">5</code> (binary 00000101) to that byte, you might accidentally turn off the engines while turning on the lights! You need a way to perform <strong>surgical precision</strong> on bits—changing only the ones you want while leaving the rest perfectly safe.
+                </p>
+            </div>
 
-            <div className="space-y-4">
-                <div className="bg-white/5 border border-white/10 rounded-xl p-4">
-                    <h4 className="font-bold text-white mb-2">Selected Operation: {operation}</h4>
-                    <p className="text-sm text-gray-400">
-                        {operation === 'AND' && "Result is 1 only if BOTH bits are 1."}
-                        {operation === 'OR' && "Result is 1 if AT LEAST ONE bit is 1."}
-                        {operation === 'XOR' && "Result is 1 if bits are DIFFERENT."}
-                        {operation === 'NOT' && "Inverts every bit (0 -> 1, 1 -> 0)."}
-                        {operation === 'LSHIFT' && "Moves all bits to the left, multiplying by powers of 2."}
-                        {operation === 'RSHIFT' && "Moves all bits to the right, dividing by powers of 2."}
+            {/* 2. The Analogy */}
+            <div className="mb-12">
+                <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-lg">🎨</span>
+                    The Solution: Digital Stencils
+                </h2>
+                <div className="p-6 bg-white/5 rounded-2xl border border-white/5 mb-6">
+                    <h3 className="text-lg font-bold text-purple-300 mb-2">Think of spray painting using a Stencil.</h3>
+                    <p>
+                        When you want to paint a specific shape on a wall, you don't try to freehand it perfectly. You cover the wall with a <strong>mask</strong> (a piece of cardboard with a hole in it).
                     </p>
+                    <ul className="list-disc pl-5 space-y-2 mt-4 text-gray-300">
+                        <li>
+                            <strong className="text-white">AND Operations</strong> are like using a stencil to <em>block everything except</em> what matches. "Keep these bits, ignore the rest."
+                        </li>
+                        <li>
+                            <strong className="text-white">OR Operations</strong> are like adding paint. "Make sure these spots are colored, regardless of what was there before."
+                        </li>
+                        <li>
+                            <strong className="text-white">XOR (Exclusive OR)</strong> is the weird one—it's like a magical toggle switch. "If it's painted, clear it. If it's clear, paint it."
+                        </li>
+                    </ul>
                 </div>
             </div>
 
-            <div className="bg-yellow-500/10 border-l-4 border-yellow-500 p-4 rounded-r-lg">
-                <h4 className="text-yellow-400 font-bold mb-2 text-sm uppercase">Why use them?</h4>
-                <p className="text-sm text-yellow-100/80 leading-relaxed">
-                    Used for permissions (flags), cryptography, compression, and high-performance math.
+            {/* 3. The Core Concept */}
+            <div className="mb-12">
+                <h2 className="text-2xl font-bold text-white mb-4">The Toolkit</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 bg-blue-500/5 rounded-xl border border-blue-500/10">
+                        <div className="font-mono font-bold text-blue-400 mb-2">A & B (AND)</div>
+                        <p className="text-sm">True ONLY if both are true. Used to <strong>extract</strong> or check specific bits.</p>
+                    </div>
+                    <div className="p-4 bg-green-500/5 rounded-xl border border-green-500/10">
+                        <div className="font-mono font-bold text-green-400 mb-2">A | B (OR)</div>
+                        <p className="text-sm">True if EITHER is true. Used to <strong>set</strong> or turn on specific bits.</p>
+                    </div>
+                    <div className="p-4 bg-amber-500/5 rounded-xl border border-amber-500/10">
+                        <div className="font-mono font-bold text-amber-400 mb-2">A ^ B (XOR)</div>
+                        <p className="text-sm">True if acts are different. Used to <strong>toggle</strong> bits.</p>
+                    </div>
+                    <div className="p-4 bg-red-500/5 rounded-xl border border-red-500/10">
+                        <div className="font-mono font-bold text-red-400 mb-2">~A (NOT)</div>
+                        <p className="text-sm">Flips every single bit. 1 becomes 0, 0 becomes 1.</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* 4. Interactive Trigger */}
+            <div className="my-12">
+                <h3 className="text-xl font-bold text-white mb-4">Try It Yourself</h3>
+                <p className="mb-6">
+                    We've built a logic laboratory for you. You can act as the CPU, combining binary rows with different operations.
+                    Try to predict the result before you click the operation button!
+                </p>
+                <InteractiveTrigger onClick={() => setIsInteractiveOpen(true)} />
+            </div>
+
+            {/* 5. Why It Matters */}
+            <div>
+                <h2 className="text-2xl font-bold text-white mb-4">Why This Matters</h2>
+                <p>
+                    Every time you change a permission on a file (<code>chmod 755</code>), modify a pixel in Photoshop (combining RGB channels), or play a video game (where collision flags are packed into bytes), you are using bitwise operations. They are the fundamental tools for manipulating the smallest units of data efficiently.
                 </p>
             </div>
         </>
     );
 
-    const visualization = (
-        <div className="flex flex-col items-center gap-12 w-full max-w-2xl">
-            {/* Operation Selector */}
-            <SegmentedControl
-                options={[
-                    { value: 'AND', label: 'AND' },
-                    { value: 'OR', label: 'OR' },
-                    { value: 'XOR', label: 'XOR' },
-                    { value: 'NOT', label: 'NOT' },
-                    { value: 'LSHIFT', label: '<<' },
-                    { value: 'RSHIFT', label: '>>' },
-                ]}
-                value={operation}
-                onChange={(val) => setOperation(val as Operation)}
-                className="w-full max-w-md"
-            />
-
-            <div className="flex flex-col gap-8 w-full bg-black/20 p-6 rounded-2xl border border-white/5">
-
-                {/* Input A */}
-                <div className="flex flex-col gap-2">
-                    <div className="flex justify-between items-end px-2">
-                        <span className="text-xs font-bold uppercase tracking-widest text-purple-400">Input A</span>
-                        <span className="font-mono text-gray-400">{bitsToNumber(inputA)}</span>
-                    </div>
-                    <BitGroup
-                        bits={inputA}
-                        onChange={(i) => toggleBit(setInputA, inputA, i)}
-                        color="purple"
-                        size="sm"
-                    />
-                </div>
-
-                {/* Operator / Shift Control */}
-                <div className="flex items-center justify-center relative h-8">
-                    <span className="text-2xl font-bold text-gray-600">
-                        {operation === 'AND' && '&'}
-                        {operation === 'OR' && '|'}
-                        {operation === 'XOR' && '^'}
-                        {operation === 'NOT' && '~'}
-                        {operation === 'LSHIFT' && '<<'}
-                        {operation === 'RSHIFT' && '>>'}
-                    </span>
-
-                    {isShift && (
-                        <div className="absolute right-0 w-32">
-                            <InputSlider
-                                label="Shift Amount"
-                                value={shiftAmount}
-                                onChange={setShiftAmount}
-                                min={1}
-                                max={7}
-                            />
-                        </div>
-                    )}
-                </div>
-
-                {/* Input B (Conditional) */}
-                <AnimatePresence>
-                    {!isUnary && (
-                        <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            className="overflow-hidden"
-                        >
-                            <div className="flex flex-col gap-2 pt-2">
-                                <div className="flex justify-between items-end px-2">
-                                    <span className="text-xs font-bold uppercase tracking-widest text-blue-400">Input B</span>
-                                    <span className="font-mono text-gray-400">{bitsToNumber(inputB)}</span>
-                                </div>
-                                <BitGroup
-                                    bits={inputB}
-                                    onChange={(i) => toggleBit(setInputB, inputB, i)}
-                                    color="blue"
-                                    size="sm"
-                                />
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-
-                {/* Divider */}
-                <div className="h-px bg-white/10 w-full" />
-
-                {/* Result */}
-                <div className="flex flex-col gap-2">
-                    <div className="flex justify-between items-end px-2">
-                        <span className="text-xs font-bold uppercase tracking-widest text-green-400">Result</span>
-                        <span className="font-mono text-white font-bold">{bitsToNumber(resultBits)}</span>
-                    </div>
-                    <BitGroup
-                        bits={resultBits}
-                        isReadOnly={true}
-                        color="green"
-                        size="md"
-                    />
-                </div>
-
-            </div>
-        </div>
-    );
-
     return (
         <ConceptContainer
-            title="Bitwise Operations"
-            hierarchy={hierarchy || ["Core Concepts", "Logic Gates"]}
-            explanation={explanation}
-            visualization={visualization}
-            onReset={() => {
-                setInputA(Array(8).fill(false));
-                setInputB(Array(8).fill(false));
-                setOperation('AND');
-                setShiftAmount(1);
-            }}
             {...props}
+            title="Bitwise Operations"
+            explanation={explanation}
+            visualization={<BitwiseVisualizer />}
+            isInteractiveOpen={isInteractiveOpen}
+            onInteractiveOpen={setIsInteractiveOpen}
+            // onReset removal: ConceptContainer handles unmounting. 
+            // We don't need to manually reset logic if local state is all inside Visualizer.
+            // AND we definitely don't need manual key management.
             experiments={[
-                "Set Input A to 255 (all 1s) and try AND with any Input B.",
-                "Use XOR with the same values for A and B. Result is always 0.",
-                "Use Left Shift on 1 (00000001). It doubles the value each step (2, 4, 8...)."
+                "Use AND to isolate the rightmost 4 bits (The Lower Nibble).",
+                "Use OR to force the highest bit (the 128 place) to turn ON.",
+                "Use XOR with the same number twice. What happens? (Hint: It's how simple encryption works!)"
             ]}
+            hierarchy={props.hierarchy || ["Computing Foundations", "1.1 Binary & Hardware Basics"]}
+            prerequisites={props.prerequisites} // passed from loader
+            onBack={props.onBack}
+            onNavigate={props.onNavigate}
         />
     );
 }
+
+// Default export for Lazy Loading
+export default BitwiseOperations;

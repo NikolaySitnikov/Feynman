@@ -49,6 +49,9 @@ export function ConceptContainer({
     // Internal state for uncontrolled mode
     const [internalFullScreen, setInternalFullScreen] = useState(false);
 
+    // Generic Reset Logic: Force remount of visualization
+    const [resetCount, setResetCount] = useState(0);
+
     // Controlled vs Uncontrolled logic
     const isControlled = isInteractiveOpen !== undefined;
     const isFullScreen = isControlled ? isInteractiveOpen : internalFullScreen;
@@ -58,6 +61,11 @@ export function ConceptContainer({
         } else {
             setInternalFullScreen(value);
         }
+    };
+
+    const handleReset = () => {
+        setResetCount(prev => prev + 1);
+        onReset?.();
     };
 
     return (
@@ -124,8 +132,6 @@ export function ConceptContainer({
                     </div>
                 </div>
 
-                {/* Prerequisites Helper (redundant if in header, but keeping for flow if needed, hiding for now to clean up) */}
-
                 {/* Deep Dive */}
                 {deepDive && (
                     <div className="space-y-6 mt-16 pt-8 border-t border-white/5">
@@ -170,15 +176,13 @@ export function ConceptContainer({
                         </div>
 
                         <div className="flex items-center gap-2">
-                            {onReset && (
-                                <IconButton
-                                    icon={RotateCcw}
-                                    onClick={onReset}
-                                    variant="secondary"
-                                    size="sm"
-                                    title="Reset Experiment"
-                                />
-                            )}
+                            <IconButton
+                                icon={RotateCcw}
+                                onClick={handleReset}
+                                variant="secondary"
+                                size="sm"
+                                title="Reset Experiment"
+                            />
                             <IconButton
                                 icon={Minimize}
                                 onClick={() => setIsFullScreen(false)}
@@ -193,7 +197,7 @@ export function ConceptContainer({
                     <div className="flex-1 w-full relative overflow-hidden">
                         <PannableContainer>
                             {/* Visualization */}
-                            <div className="bg-black/40 p-8 rounded-3xl border border-white/5 shadow-2xl backdrop-blur-sm">
+                            <div key={resetCount} className="bg-black/40 p-8 rounded-3xl border border-white/5 shadow-2xl backdrop-blur-sm">
                                 {visualization}
                             </div>
 
