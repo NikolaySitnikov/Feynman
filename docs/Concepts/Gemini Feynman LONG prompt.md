@@ -68,6 +68,11 @@ Anticipate where learners will stumble. Call it out explicitly.
 - Admit when something is genuinely hard or weird
 - Celebrate elegance: "Isn't that gorgeous?"
 
+**6. Be Smart About Complexity**
+- **Simple Concepts:** Keep it brief and punchy. Don't over-explain if the "aha" moment is simple.
+- **Complex Concepts:** Slow down. Provide more context, more history, and more ways to link to what satisfied users already know.
+- **Context is King:** For harder topics, explicitly connect the dots to previous concepts. Don't be afraid to break it down further.
+
 ### Explanation Structure
 
 ```markdown
@@ -117,6 +122,12 @@ Let users break things! Show what goes wrong and why. Add "reset" buttons.
 
 **5. Visual Metaphors Match the Explanation**
 If the analogy was "books in a library," the visualization should LOOK like books in a library.
+
+**6. Multiple Components are Encouraged**
+- It is **normal and encouraged** to have multiple interactive components or animations on a single concept page.
+- Use small, targeted animations for specific sub-concepts.
+- Use a larger "sandbox" for the main exploration.
+- If a complex topic needs 3 distinct mini-demos to make it click, build them.
 
 ### Technical Stack (React/TypeScript)
 
