@@ -1,162 +1,241 @@
 import { useState, useMemo } from 'react';
 import { ConceptContainer } from '../components/common/ConceptContainer';
-import { BitGroup } from '../components/common/BitGroup';
-import { DataReadout } from '../components/common/DataReadout';
-import { Hash } from 'lucide-react';
+import { InteractiveTrigger } from '../components/common/InteractiveTrigger';
+import { Hash, Eye, Pencil, Play, AlertCircle } from 'lucide-react';
 
 export function Octal({ hierarchy, ...props }: any) {
-    // 9 bits to show 3 Octal digits (3 groups of 3)
-    const [bits, setBits] = useState<boolean[]>(Array(9).fill(false));
+    const [isVisualizerOpen, setIsVisualizerOpen] = useState(false);
 
-    const toggleBit = (index: number) => {
-        const newBits = [...bits];
-        newBits[index] = !newBits[index];
-        setBits(newBits);
+    // Visualizer State
+    // [Owner, Group, Public] - each is a number 0-7
+    // Actually, let's store bits: [r,w,x, r,w,x, r,w,x]
+    const [permissions, setPermissions] = useState<boolean[]>([
+        true, true, true,  // Owner: 7 (rwx)
+        true, false, true, // Group: 5 (r-x)
+        true, false, true  // Public: 5 (r-x)
+    ]);
+
+    const togglePermission = (index: number) => {
+        const newPerms = [...permissions];
+        newPerms[index] = !newPerms[index];
+        setPermissions(newPerms);
     };
 
-    const decimalValue = useMemo(() => {
-        return bits.reduce((acc, bit, index) => {
-            return acc + (bit ? Math.pow(2, 8 - index) : 0);
-        }, 0);
-    }, [bits]);
-
-    // Calculate Octal Digits (each group of 3 bits)
+    // Calculations
     const octalDigits = useMemo(() => {
         const digits = [];
         for (let i = 0; i < 3; i++) {
             const start = i * 3;
-            const val = (bits[start] ? 4 : 0) + (bits[start + 1] ? 2 : 0) + (bits[start + 2] ? 1 : 0);
+            // 4, 2, 1 weights
+            const val = (permissions[start] ? 4 : 0) +
+                (permissions[start + 1] ? 2 : 0) +
+                (permissions[start + 2] ? 1 : 0);
             digits.push(val);
         }
         return digits;
-    }, [bits]);
+    }, [permissions]);
 
     const octalString = octalDigits.join('');
-    const binaryString = bits.map(b => b ? '1' : '0').join('');
-    // Formatted binary for display (spaced)
-    const formattedBinary = `${binaryString.slice(0, 3)} ${binaryString.slice(3, 6)} ${binaryString.slice(6, 9)}`;
 
+    // Explanation Content
     const explanation = (
-        <>
-            <p className="text-lg text-gray-300 leading-relaxed">
-                <span className="text-orange-400 font-bold">Octal</span> (Base-8) uses digits 0-7.
-                It maps perfectly to groups of <span className="text-white font-bold">3 bits</span>.
-            </p>
+        <div className="space-y-6">
+            <div className="prose prose-invert">
+                <p className="text-xl text-blue-100 leading-relaxed">
+                    Imagine you're trying to read a long binary number like <code className="text-purple-400 font-mono">111101101</code>.
+                    It's a blurry mess of ones and zeros, right?
+                </p>
+                <p className="text-gray-300">
+                    Your brain isn't built for binary. But computer scientists are lazy (in a smart way).
+                    They noticed something elegant: if you group bits into <strong>threes</strong>, magic happens.
+                </p>
+            </div>
 
             <div className="bg-white/5 border border-white/10 rounded-xl p-6">
                 <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                     <Hash className="w-5 h-5 text-orange-400" />
-                    The Power of 3
+                    The Magic of 3 Bits
                 </h3>
-                <div className="flex flex-col gap-2 font-mono text-sm bg-black/30 p-3 rounded-lg border border-white/5">
-                    <div className="flex items-center gap-4">
-                        <span className="text-purple-400">111 (Binary)</span>
-                        <span className="text-gray-600">→</span>
-                        <span className="text-white">4 + 2 + 1</span>
-                        <span className="text-gray-600">=</span>
-                        <span className="text-orange-400 font-bold">7 (Octal)</span>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <p className="text-sm text-gray-400 mb-2">Maximum value of 3 bits:</p>
+                        <div className="font-mono text-lg flex items-center gap-2">
+                            <span className="text-purple-400">111</span>
+                            <span>=</span>
+                            <span className="text-orange-400">7</span>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1">
+                            (4 + 2 + 1 = 7)
+                        </p>
                     </div>
-                    <div className="flex items-center gap-4">
-                        <span className="text-purple-400">101 (Binary)</span>
-                        <span className="text-gray-600">→</span>
-                        <span className="text-white">4 + 0 + 1</span>
-                        <span className="text-gray-600">=</span>
-                        <span className="text-orange-400 font-bold">5 (Octal)</span>
+                    <div>
+                        <p className="text-sm text-gray-400 mb-2">So, one octal digit (0-7):</p>
+                        <div className="text-lg text-white">
+                            Perfectly represents <span className="font-bold text-orange-400">3 bits</span>.
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
-                <div className="space-y-2">
-                    <h4 className="text-blue-400 font-bold text-sm uppercase tracking-wide">Real World Use: Unix Permissions</h4>
-                    <p className="text-sm text-blue-200/80 leading-relaxed">
-                        Ever seen <code className="bg-blue-500/20 px-1 rounded text-white">chmod 755</code>?
-                        <br />
-                        It sets file permissions using octal!
-                        <ul className="list-disc list-inside mt-2 text-blue-100/80">
-                            <li><strong className="text-orange-400">7</strong> (111) = Read, Write, Execute</li>
-                            <li><strong className="text-orange-400">5</strong> (101) = Read, Execute</li>
-                        </ul>
+            <div className="prose prose-invert">
+                <h3 className="text-xl font-bold text-white mt-8">Why does this satisfy us?</h3>
+                <p className="text-gray-300">
+                    Because we can "chunk" data. Instead of saying <span className="text-purple-400 font-mono">111 101 101</span>,
+                    we say <span className="text-orange-400 font-bold font-mono">755</span>. It's the same data, just compressed for humans.
+                </p>
+
+                <h3 className="text-xl font-bold text-white mt-8">The Killer App: Unix Permissions</h3>
+                <p className="text-gray-300">
+                    The biggest place you'll see Octal today is in file permissions on Linux/Mac/Unix servers.
+                    Every file has three groups of users: <strong>Owner</strong>, <strong>Group</strong>, and <strong>Public</strong>.
+                </p>
+                <p className="text-gray-300">
+                    Each group gets 3 bits of permission: <strong>Read (4)</strong>, <strong>Write (2)</strong>, and <strong>Execute (1)</strong>.
+                </p>
+            </div>
+
+            <div className="my-8">
+                <InteractiveTrigger
+                    onClick={() => setIsVisualizerOpen(true)}
+                />
+            </div>
+
+            <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-blue-400 mt-0.5 shrink-0" />
+                <div className="space-y-1">
+                    <h4 className="text-blue-400 font-bold text-sm">A "Confusing" Detail</h4>
+                    <p className="text-sm text-blue-200/80">
+                        Why is Octal "Base-8" if it goes 0-7? Because that's 8 total digits! just like Decimal (Base-10) goes 0-9.
+                        It resets at 8 (becoming 10 in octal).
                     </p>
                 </div>
             </div>
-        </>
+        </div>
     );
 
     const visualization = (
-        <div className="flex flex-col items-center gap-12 w-full max-w-3xl">
-            {/* Value Readouts */}
-            <div className="flex gap-4 md:gap-8 w-full justify-center">
-                <DataReadout
-                    label="Octal"
-                    value={octalString}
-                    color="text-orange-400"
-                    size="xl"
-                    width="fixed"
-                />
-                <DataReadout
-                    label="Decimal"
-                    value={decimalValue}
-                    color="text-gray-400"
-                    size="xl"
-                    width="fixed"
-                />
-                <DataReadout
-                    label="Binary"
-                    value={formattedBinary}
-                    color="text-purple-400"
-                    fontMono={true}
-                    size="xl"
-                    width="fixed"
-                />
+        <div className="flex flex-col items-center gap-8 w-full max-w-4xl mx-auto p-4">
+            {/* Terminal Preview */}
+            <div className="w-full bg-black/80 rounded-lg p-6 font-mono text-sm md:text-base border border-white/10 shadow-2xl relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-4 opacity-50 group-hover:opacity-100 transition-opacity">
+                    <div className="flex gap-1.5">
+                        <div className="w-3 h-3 rounded-full bg-red-500/50" />
+                        <div className="w-3 h-3 rounded-full bg-yellow-500/50" />
+                        <div className="w-3 h-3 rounded-full bg-green-500/50" />
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-2 mb-2 text-gray-500">
+                    <span>$</span>
+                    <span>ls -l script.sh</span>
+                </div>
+                <div className="flex items-center gap-4 text-gray-300">
+                    <span className="text-white">
+                        <span className="text-gray-500">-</span>
+                        <span className={permissions[0] ? "text-green-400" : "text-gray-700"}>r</span>
+                        <span className={permissions[1] ? "text-yellow-400" : "text-gray-700"}>w</span>
+                        <span className={permissions[2] ? "text-red-400" : "text-gray-700"}>x</span>
+                        <span className={permissions[3] ? "text-green-400" : "text-gray-700"}>r</span>
+                        <span className={permissions[4] ? "text-yellow-400" : "text-gray-700"}>w</span>
+                        <span className={permissions[5] ? "text-red-400" : "text-gray-700"}>x</span>
+                        <span className={permissions[6] ? "text-green-400" : "text-gray-700"}>r</span>
+                        <span className={permissions[7] ? "text-yellow-400" : "text-gray-700"}>w</span>
+                        <span className={permissions[8] ? "text-red-400" : "text-gray-700"}>x</span>
+                    </span>
+                    <span>nikolay</span>
+                    <span>staff</span>
+                    <span>script.sh</span>
+                </div>
+
+                <div className="mt-6 flex items-center gap-2">
+                    <span className="text-green-500">➜</span>
+                    <span className="text-blue-400">~</span>
+                    <span className="text-white">chmod</span>
+                    <span className="text-orange-400 font-bold text-xl">{octalString}</span>
+                    <span className="text-white">script.sh</span>
+                    <span className="animate-pulse inline-block w-2.5 h-5 bg-gray-500 align-middle ml-1" />
+                </div>
             </div>
 
             {/* Interactive Groups */}
-            <div className="flex flex-col md:flex-row gap-8 items-center justify-center">
-                {[0, 1, 2].map((groupIndex) => (
-                    <div key={groupIndex} className="flex flex-col items-center gap-4 bg-white/5 p-4 rounded-xl border border-white/10">
-                        <div className="text-sm text-gray-400 uppercase tracking-wider font-bold">Digit {groupIndex + 1}</div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                {['Owner', 'Group', 'Public'].map((label, groupIdx) => (
+                    <div key={label} className="bg-white/5 border border-white/10 rounded-xl p-5 flex flex-col gap-4">
+                        <div className="flex justify-between items-center">
+                            <h4 className="font-bold text-gray-300 uppercase tracking-wider text-sm">{label}</h4>
+                            <div className="text-3xl font-mono font-bold text-orange-400">
+                                {octalDigits[groupIdx]}
+                            </div>
+                        </div>
 
-                        <BitGroup
-                            bits={bits.slice(groupIndex * 3, groupIndex * 3 + 3)}
-                            onChange={(bitIndex) => toggleBit(groupIndex * 3 + bitIndex)}
-                            grouping="none"
-                            showWeights={true} // Shows 4, 2, 1 automatically if we don't offset?
-                            // BitGroup calculates weight based on total length. 
-                            // We need to trick it or pass specific weights?
-                            // BitGroup: Math.pow(2, bits.length - 1 - index + weightOffset)
-                            // Here bits.length is 3. So indices 0,1,2 give weights 4,2,1. Perfect!
-                            color="orange"
-                        />
+                        <div className="space-y-2">
+                            {['Read (4)', 'Write (2)', 'Execute (1)'].map((permLabel, permIdx) => {
+                                const globalIdx = groupIdx * 3 + permIdx;
+                                const isOn = permissions[globalIdx];
+                                const icons = [Eye, Pencil, Play];
+                                const Icon = icons[permIdx];
 
-                        <div className="text-3xl font-mono font-bold text-orange-400">
-                            {octalDigits[groupIndex]}
+                                return (
+                                    <button
+                                        key={permLabel}
+                                        onClick={() => togglePermission(globalIdx)}
+                                        className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all duration-200 ${isOn
+                                            ? 'bg-blue-500/20 border-blue-500/50 text-white shadow-[0_0_15px_rgba(59,130,246,0.2)]'
+                                            : 'bg-black/20 border-white/5 text-gray-600 hover:bg-white/5'
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <Icon className={`w-4 h-4 ${isOn ? 'text-blue-400' : 'text-gray-600'}`} />
+                                            <span className="font-medium text-sm">{permLabel.split(' ')[0]}</span>
+                                        </div>
+                                        <span className={`font-mono text-xs ${isOn ? 'text-orange-400' : 'text-gray-700'}`}>
+                                            {permLabel.split(' ')[1].replace(/[()]/g, '')}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <div className="pt-2 border-t border-white/5 flex justify-between text-xs font-mono text-gray-500">
+                            <span>{permissions[groupIdx * 3] ? '1' : '0'}</span>
+                            <span>{permissions[groupIdx * 3 + 1] ? '1' : '0'}</span>
+                            <span>{permissions[groupIdx * 3 + 2] ? '1' : '0'}</span>
                         </div>
                     </div>
                 ))}
             </div>
 
-            <div className="text-center text-gray-500 text-xs max-w-md">
-                Each group of 3 bits forms one Octal digit independently.
+            <div className="text-center space-y-2">
+                <p className="text-gray-400 text-sm">
+                    Toggle switches to match <span className="text-white font-mono">rwx</span> permissions.
+                </p>
+                <div className="inline-flex items-center gap-4 bg-white/5 px-4 py-2 rounded-lg border border-white/10">
+                    <div className="flex flex-col items-center">
+                        <span className="text-xs text-gray-500 uppercase">Binary</span>
+                        <span className="font-mono text-purple-400">
+                            {permissions.map(b => b ? '1' : '0').join('').match(/.{1,3}/g)?.join(' ')}
+                        </span>
+                    </div>
+                    <div className="w-px h-8 bg-white/10" />
+                    <div className="flex flex-col items-center">
+                        <span className="text-xs text-gray-500 uppercase">Octal</span>
+                        <span className="font-mono text-orange-400 text-lg">{octalString}</span>
+                    </div>
+                </div>
             </div>
         </div>
     );
 
     return (
         <ConceptContainer
-            title="Octal (Base-8)"
-            hierarchy={hierarchy || ["Core Concepts", "Number Systems"]}
+            title="Octal"
+            hierarchy={hierarchy || ["Binary & Hardware Basics", "Octal"]}
             explanation={explanation}
             visualization={visualization}
-            onReset={() => setBits(Array(9).fill(false))}
-            // Pass the rest of the props (navProps from App)
+            isInteractiveOpen={isVisualizerOpen}
+            onInteractiveOpen={setIsVisualizerOpen}
+            onReset={() => setPermissions([true, true, true, true, false, true, true, false, true])} // Reset to 755
             {...props}
-            // Explicitly defined experiments are still local
-            experiments={[
-                "Make the number 777 (all bits ON). Decimal 511.",
-                "Create 'chmod 755': 111 101 101.",
-                "Clear just the middle group. See how others stay same."
-            ]}
         />
     );
 }
