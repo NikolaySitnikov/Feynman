@@ -1,4 +1,4 @@
-import { Binary, Box, Calculator, Hash, Octagon, ArrowRightLeft, Waves, Zap, Shield, ArrowDownUp, Maximize, Cpu, MemoryStick, HardDrive, Timer, Grid, Layers } from 'lucide-react';
+import { Binary, Box, Calculator, Hash, Octagon, ArrowRightLeft, Waves, Zap, Shield, ArrowDownUp, Maximize, Cpu, MemoryStick, HardDrive, Timer, Grid, Layers, BookOpen } from 'lucide-react';
 import { MotherboardIcon } from '../components/common/MotherboardIcon';
 
 export const CHAPTERS = [
@@ -32,7 +32,7 @@ export const CHAPTERS = [
                     { icon: Layers, label: "Hardware Threads", id: "hardware-threads", prerequisites: ['cpu-cores'] },
                     { icon: Timer, label: "Clock Speed", id: "clock-speed", prerequisites: ['cpu'] },
                     { icon: MemoryStick, label: "RAM", id: "ram" },
-                    { icon: Layers, label: "CPU Cache", id: "cpu-cache", prerequisites: ['cpu', 'ram'] },
+                    { icon: BookOpen, label: "CPU Cache", id: "cpu-cache", prerequisites: ['cpu', 'ram'] },
                     { icon: HardDrive, label: "Storage", id: "storage" },
                     { icon: MotherboardIcon, label: "Motherboard", id: "motherboard", prerequisites: ['cpu', 'ram'] }
                 ]
