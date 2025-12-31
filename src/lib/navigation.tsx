@@ -19,7 +19,7 @@ export const CHAPTERS = [
                     { icon: Zap, label: "Bitwise Operations", id: "bitwise-operations", prerequisites: ['binary-numbers'] },
                     { icon: Shield, label: "Bit Masking", id: "bit-masking", prerequisites: ['bitwise-operations'] },
                     { icon: ArrowDownUp, label: "Endianness", id: "endianness", prerequisites: ['byte'] },
-                    { icon: Maximize, label: "Word Size", id: "word-size" }
+                    { icon: Maximize, label: "Word Size", id: "word-size", prerequisites: ['byte'] }
                 ]
             },
             {
