@@ -142,7 +142,7 @@ export function Octal({ hierarchy, ...props }: any) {
                         <span className={permissions[7] ? "text-yellow-400" : "text-gray-700"}>w</span>
                         <span className={permissions[8] ? "text-red-400" : "text-gray-700"}>x</span>
                     </span>
-                    <span>nikolay</span>
+                    <span>user</span>
                     <span>staff</span>
                     <span>script.sh</span>
                 </div>
