@@ -1,4 +1,4 @@
-import { Binary, Box, Calculator, Hash, Octagon, ArrowRightLeft, Waves, Zap, Shield, ArrowDownUp, Maximize, Cpu, MemoryStick } from 'lucide-react';
+import { Binary, Box, Calculator, Hash, Octagon, ArrowRightLeft, Waves, Zap, Shield, ArrowDownUp, Maximize, Cpu, MemoryStick, HardDrive } from 'lucide-react';
 
 export const CHAPTERS = [
     {
@@ -27,7 +27,8 @@ export const CHAPTERS = [
                 title: "1.2 Computer Architecture",
                 items: [
                     { icon: Cpu, label: "CPU", id: "cpu" },
-                    { icon: MemoryStick, label: "RAM", id: "ram" }
+                    { icon: MemoryStick, label: "RAM", id: "ram" },
+                    { icon: HardDrive, label: "Storage", id: "storage" }
                 ]
             }
         ]
