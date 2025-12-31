@@ -137,68 +137,70 @@ export default function BinaryNumbers(props: any) {
             onReset={() => setValue(42)}
             explanation={
                 <>
-                    <div className="space-y-8">
-                        {/* 1. The Problem */}
-                        <section>
-                            <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
-                                <span className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center text-red-400 text-lg font-bold">1</span>
-                                The Problem: How do we count with only two fingers?
-                            </h2>
-                            <p>
-                                Imagine a world where you only have two numbers: <strong>0 and 1</strong>.
-                                Maybe you're a light switch (ON/OFF). Maybe you're a magnet (North/South).
-                                Maybe you're a computer chip that relies on voltage (High/Low).
-                            </p>
-                            <p className="mt-4">
-                                This is the reality for computers. They don't have ten fingers like us; they have billions of tiny switches.
-                                <span className="text-yellow-200/90 font-medium"> But here's the headache:</span> How do you represent a number like "42"
-                                or "1,000,000" if you can only count to one?
-                            </p>
-                        </section>
+                    {/* 1. The Problem */}
+                    <section>
+                        <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
+                            <span className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center text-red-400 text-lg font-bold">1</span>
+                            The Problem: How do we count with only two fingers?
+                        </h2>
+                        <p>
+                            Imagine a world where you only have two numbers: <strong>0 and 1</strong>.
+                            Maybe you're a light switch (ON/OFF). Maybe you're a magnet (North/South).
+                            Maybe you're a computer chip that relies on voltage (High/Low).
+                        </p>
+                        <p className="mt-4">
+                            This is the reality for computers. They don't have ten fingers like us; they have billions of tiny switches.
+                            <span className="text-yellow-200/90 font-medium"> But here's the headache:</span> How do you represent a number like "42"
+                            or "1,000,000" if you can only count to one?
+                        </p>
+                    </section>
 
-                        {/* 2. The Solution */}
-                        <section>
-                            <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
-                                <span className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400 text-lg font-bold">2</span>
-                                The Solution: Place Value (But Faster)
-                            </h2>
-                            <p>
-                                We actually solved this problem thousands of years ago with our normal (decimal) numbers, we just don't think about it.
-                                When you write <strong>243</strong>, you are actually saying:
-                            </p>
-                            <div className="my-6 p-6 bg-white/5 rounded-xl font-mono text-center border-l-4 border-blue-500/50">
-                                (2 × 100) + (4 × 10) + (3 × 1)
-                            </div>
-                            <p>
-                                Each position is worth <strong>10 times</strong> the one before it. The "1s place", the "10s place", the "100s place".
-                            </p>
-                            <p className="mt-4">
-                                Binary does the exact same thing, but instead of multiplying by 10, we <strong>multiply by 2</strong>.
-                                We have the "1s place", the "2s place", the "4s place", the "8s place", and so on.
-                            </p>
-                        </section>
+                    {/* 2. The Solution */}
+                    <section>
+                        <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
+                            <span className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400 text-lg font-bold">2</span>
+                            The Solution: Place Value (But Faster)
+                        </h2>
+                        <p>
+                            We actually solved this problem thousands of years ago with our normal (decimal) numbers, we just don't think about it.
+                            When you write <strong>243</strong>, you are actually saying:
+                        </p>
+                        <div className="my-6 p-6 bg-white/5 rounded-xl font-mono text-center border-l-4 border-blue-500/50">
+                            (2 × 100) + (4 × 10) + (3 × 1)
+                        </div>
+                        <p>
+                            Each position is worth <strong>10 times</strong> the one before it. The "1s place", the "10s place", the "100s place".
+                        </p>
+                        <p className="mt-4">
+                            Binary does the exact same thing, but instead of multiplying by 10, we <strong>multiply by 2</strong>.
+                            We have the "1s place", the "2s place", the "4s place", the "8s place", and so on.
+                        </p>
+                    </section>
 
-                        {/* 3. The Aha Moment */}
-                        <section>
-                            <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
-                                <span className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400 text-lg font-bold">3</span>
-                                The "Aha!" Moment
-                            </h2>
-                            <p>
-                                Here is the beautiful trick: <span className="text-purple-300 font-medium">Any whole number can be made by adding up specific powers of 2.</span>
-                            </p>
-                            <p className="mt-4">
-                                Want to make <strong>13</strong>? That's an 8, a 4, and a 1.
-                                <br />
-                                <code className="bg-black/30 px-2 py-1 rounded text-purple-300">8 + 4 + 1 = 13</code>
-                            </p>
-                            <p className="mt-4">
-                                In binary, we just put a "1" in those slots and a "0" everywhere else:
-                                <br />
-                                <code className="bg-black/30 px-2 py-1 rounded text-purple-300">1101</code> (one 8, one 4, no 2s, one 1).
-                            </p>
-                        </section>
-                    </div>
+                    {/* 3. The Aha Moment */}
+                    <section>
+                        <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
+                            <span className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400 text-lg font-bold">3</span>
+                            The "Aha!" Moment
+                        </h2>
+                        <p>
+                            Here is the beautiful trick: <span className="text-purple-300 font-medium">Any whole number can be made by adding up specific powers of 2.</span>
+                        </p>
+                        <p className="mt-4">
+                            Want to make <strong>13</strong>? That's an 8, a 4, and a 1.
+                            <br />
+                            <code className="bg-black/30 px-2 py-1 rounded text-purple-300">8 + 4 + 1 = 13</code>
+                        </p>
+                        <p className="mt-4">
+                            In binary, we just put a "1" in those slots and a "0" everywhere else:
+                            <br />
+                            <code className="bg-black/30 px-2 py-1 rounded text-purple-300">1101</code> (one 8, one 4, no 2s, one 1).
+                        </p>
+                    </section>
+                    {/* 3. The Aha Moment */}
+                    <section>
+                        {/* ... */}
+                    </section>
                 </>
             }
             visualization={<BinaryVisualizer value={value} setValue={setValue} />}

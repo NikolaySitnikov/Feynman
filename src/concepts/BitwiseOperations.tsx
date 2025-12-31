@@ -58,7 +58,7 @@ export function BitwiseOperations({ hierarchy, ...props }: any) {
     const isShift = ['LSHIFT', 'RSHIFT'].includes(operation);
 
     const explanation = (
-        <div className="space-y-6">
+        <>
             <p className="text-lg text-gray-300 leading-relaxed">
                 <span className="text-purple-400 font-bold">Bitwise operations</span> manipulate individual bits directly.
                 They are the fundamental building blocks of CPU logic.
@@ -84,7 +84,7 @@ export function BitwiseOperations({ hierarchy, ...props }: any) {
                     Used for permissions (flags), cryptography, compression, and high-performance math.
                 </p>
             </div>
-        </div>
+        </>
     );
 
     const visualization = (

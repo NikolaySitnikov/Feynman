@@ -52,7 +52,7 @@ export function Byte({ hierarchy, ...props }: any) {
 
     // --- Content / Narrative ---
     const explanation = (
-        <div className="space-y-6 text-lg text-gray-300 leading-relaxed md:max-w-2xl">
+        <>
             {/* 1. The Problem */}
             <div className="space-y-4">
                 <h3 className="text-xl font-bold text-white flex items-center gap-2">
@@ -106,7 +106,7 @@ export function Byte({ hierarchy, ...props }: any) {
                     onClick={() => setIsInteractiveOpen(true)}
                 />
             </div>
-        </div>
+        </>
     );
 
     // --- Visualization ---

@@ -122,7 +122,7 @@ export function Hexadecimal({ hierarchy, ...props }: any) {
     const byteVal = (highVal << 4) | lowVal;
 
     const explanation = (
-        <div className="space-y-8">
+        <>
             {/* 1. The Problem */}
             <div className="space-y-4">
                 <h3 className="text-xl font-bold text-white flex items-center gap-2">
@@ -194,8 +194,7 @@ export function Hexadecimal({ hierarchy, ...props }: any) {
                     onClick={() => setIsInteractive(true)}
                 />
             </div>
-
-        </div>
+        </>
     );
 
     const visualization = (

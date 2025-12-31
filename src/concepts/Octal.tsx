@@ -37,7 +37,7 @@ export function Octal({ hierarchy, ...props }: any) {
     const formattedBinary = `${binaryString.slice(0, 3)} ${binaryString.slice(3, 6)} ${binaryString.slice(6, 9)}`;
 
     const explanation = (
-        <div className="space-y-6">
+        <>
             <p className="text-lg text-gray-300 leading-relaxed">
                 <span className="text-orange-400 font-bold">Octal</span> (Base-8) uses digits 0-7.
                 It maps perfectly to groups of <span className="text-white font-bold">3 bits</span>.
@@ -80,7 +80,7 @@ export function Octal({ hierarchy, ...props }: any) {
                     </p>
                 </div>
             </div>
-        </div>
+        </>
     );
 
     const visualization = (

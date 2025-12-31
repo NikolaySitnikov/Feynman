@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, BrainCircuit, ChevronRight, ChevronDown, PanelLeft, Menu, X } from 'lucide-react';
+import { BrainCircuit, ChevronRight, ChevronDown, PanelLeft, Menu, X } from 'lucide-react';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -12,6 +12,24 @@ import { CHAPTERS } from '../lib/navigation';
 
 
 export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps) {
+    // Calculate Prev/Next for Persistent Footer
+    const { prevConcept, nextConcept } = React.useMemo(() => {
+        if (!activeConcept) return { prevConcept: null, nextConcept: null };
+
+        // Flatten all items
+        const allItems = CHAPTERS.flatMap(chapter =>
+            chapter.sections.flatMap(section => section.items)
+        );
+
+        const currentIndex = allItems.findIndex(item => item.id === activeConcept);
+        if (currentIndex === -1) return { prevConcept: null, nextConcept: null };
+
+        return {
+            prevConcept: currentIndex > 0 ? allItems[currentIndex - 1] : null,
+            nextConcept: currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null
+        };
+    }, [activeConcept]);
+
     const [isCollapsed, setIsCollapsed] = useState(false);
     // Determine default open state based on activeConcept
     const [expandedChapters, setExpandedChapters] = useState<Set<string>>(() => {
@@ -305,11 +323,8 @@ export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps
                             })}
                         </nav>
 
-                        <div className="p-4 border-t border-white/5 shrink-0">
-                            <button className="flex items-center gap-3 px-3 py-2 w-full text-sm font-medium text-gray-400 rounded-lg hover:bg-white/5 transition-colors">
-                                <BookOpen className="w-4 h-4" />
-                                About
-                            </button>
+                        <div className="p-4 border-t border-white/5 shrink-0 hidden">
+                            {/* About button removed */}
                         </div>
                     </div>
                 </aside>
@@ -322,6 +337,40 @@ export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps
                     {children}
                 </main>
             </div>
+            {/* Persistent Footer */}
+            {(prevConcept || nextConcept) && (
+                <div className="fixed bottom-0 left-0 right-0 z-30 bg-[#0a0a0a]/90 backdrop-blur-xl border-t border-white/10">
+                    <div className="max-w-5xl mx-auto w-full px-6 md:px-12 py-4 flex justify-between items-center">
+                        {prevConcept ? (
+                            <button
+                                onClick={() => onSelectConcept(prevConcept.id)}
+                                className="group flex flex-col items-start gap-1 p-2 rounded-xl hover:bg-white/5 transition-colors text-left"
+                            >
+                                <span className="text-xs text-gray-500 uppercase tracking-wider flex items-center gap-1 group-hover:text-gray-400">
+                                    <ChevronRight className="w-3 h-3 rotate-180 transition-transform group-hover:-translate-x-1" /> Previous
+                                </span>
+                                <span className="text-lg font-bold text-gray-300 group-hover:text-white transition-colors">
+                                    {prevConcept.label}
+                                </span>
+                            </button>
+                        ) : <div />}
+
+                        {nextConcept ? (
+                            <button
+                                onClick={() => onSelectConcept(nextConcept.id)}
+                                className="group flex flex-col items-end gap-1 p-2 rounded-xl hover:bg-white/5 transition-colors text-right"
+                            >
+                                <span className="text-xs text-gray-500 uppercase tracking-wider flex items-center gap-1 group-hover:text-gray-400">
+                                    Next <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
+                                </span>
+                                <span className="text-lg font-bold text-gray-300 group-hover:text-white transition-colors">
+                                    {nextConcept.label}
+                                </span>
+                            </button>
+                        ) : <div />}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

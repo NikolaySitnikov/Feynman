@@ -87,7 +87,7 @@ export function FloatingPoint({ hierarchy, ...props }: any) {
     }, [bits]);
 
     const explanation = (
-        <div className="space-y-6">
+        <>
             <p className="text-lg text-gray-300 leading-relaxed">
                 Physics needs numbers from microscopic atoms to massive galaxies.
                 <span className="text-white font-bold"> Floating Point</span> allows us to trade some precision for a huge range using just 32 bits.
@@ -114,7 +114,7 @@ export function FloatingPoint({ hierarchy, ...props }: any) {
                     <span className="text-sm text-gray-300">23 bits. The precision (fraction). We assume a leading "1." for normalized numbers.</span>
                 </div>
             </div>
-        </div>
+        </>
     );
 
     const visualization = (

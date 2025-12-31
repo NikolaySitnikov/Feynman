@@ -49,7 +49,7 @@ export function BitMasking({ hierarchy, ...props }: any) {
 
     // Explanation Text
     const explanation = (
-        <div className="space-y-6">
+        <>
             <p className="text-lg text-gray-300 leading-relaxed">
                 <span className="text-white font-bold">Bit Masking</span> uses a pattern of bits (the "mask") to manipulate or analyze specific bits in a value.
                 Think of it like a stencil.
@@ -71,7 +71,7 @@ export function BitMasking({ hierarchy, ...props }: any) {
                     </p>
                 </div>
             </div>
-        </div>
+        </>
     );
 
     const visualization = (

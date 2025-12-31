@@ -26,7 +26,7 @@ export function TwosComplement({ hierarchy, ...props }: any) {
     }, 0);
 
     const explanation = (
-        <div className="space-y-6">
+        <>
             <p className="text-lg text-gray-300 leading-relaxed">
                 Computers need a way to represent <span className="text-red-400 font-bold">negative numbers</span>.
                 The standard method is called <span className="text-white font-bold">Two's Complement</span>.
@@ -71,7 +71,7 @@ export function TwosComplement({ hierarchy, ...props }: any) {
                     </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 
     const visualization = (

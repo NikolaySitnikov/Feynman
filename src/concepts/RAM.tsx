@@ -53,7 +53,7 @@ export function RAM({ hierarchy, ...props }: any) {
     };
 
     const explanation = (
-        <div className="space-y-6">
+        <>
             <p className="text-lg text-gray-300 leading-relaxed">
                 <span className="text-white font-bold">RAM (Random Access Memory)</span> is the computer's high-speed "working memory".
                 It stores data for currently running programs but forgets everything when power is cut.
@@ -78,7 +78,7 @@ export function RAM({ hierarchy, ...props }: any) {
                     </p>
                 </div>
             </div>
-        </div>
+        </>
     );
 
     const visualization = (

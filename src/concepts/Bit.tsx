@@ -29,7 +29,7 @@ export function Bit(props: any) {
 
     // Feynman-style Explanation
     const explanation = (
-        <div className="space-y-8 font-light text-gray-300">
+        <>
             {/* 1. THE PROBLEM */}
             <section className="space-y-4">
                 <h3 className="text-xl font-bold text-white flex items-center gap-2">
@@ -113,7 +113,7 @@ export function Bit(props: any) {
             </section>
 
 
-        </div >
+        </>
     );
 
     const visualization = (

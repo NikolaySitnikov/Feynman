@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, RotateCcw, Maximize, Minimize, Sparkles } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Minimize } from 'lucide-react';
 
 import { IconButton } from './IconButton';
 import { PannableContainer } from './PannableContainer';
@@ -29,8 +28,7 @@ interface ConceptContainerProps {
 
     // Navigation props (passed from parent)
     onNavigate?: (conceptId: string) => void;
-    prevConcept?: { id: string; label: string };
-    nextConcept?: { id: string; label: string };
+
 }
 
 export function ConceptContainer({
@@ -46,8 +44,7 @@ export function ConceptContainer({
     isInteractiveOpen,
     onInteractiveOpen,
     onNavigate,
-    prevConcept,
-    nextConcept
+
 }: ConceptContainerProps) {
     // Internal state for uncontrolled mode
     const [internalFullScreen, setInternalFullScreen] = useState(false);
@@ -122,7 +119,9 @@ export function ConceptContainer({
             {/* 2. Reading Content - Centered */}
             <main className="flex-1 w-full max-w-5xl mx-auto px-6 md:px-12 pb-40">
                 <div className="prose prose-lg prose-invert prose-p:text-gray-300 prose-headings:text-white max-w-none leading-loose">
-                    {explanation}
+                    <div className="space-y-8 font-light text-gray-300 leading-relaxed">
+                        {explanation}
+                    </div>
                 </div>
 
                 {/* Prerequisites Helper (redundant if in header, but keeping for flow if needed, hiding for now to clean up) */}
@@ -218,39 +217,6 @@ export function ConceptContainer({
                 document.body
             )}
 
-            {/* 3. Sticky Footer Navigation */}
-
-            <div className="fixed bottom-0 left-0 right-0 z-30 bg-[#0a0a0a]/90 backdrop-blur-xl border-t border-white/10">
-                <div className="max-w-5xl mx-auto w-full px-6 md:px-12 py-4 flex justify-between items-center">
-                    {prevConcept ? (
-                        <button
-                            onClick={() => onNavigate && onNavigate(prevConcept.id)}
-                            className="group flex flex-col items-start gap-1 p-2 rounded-xl hover:bg-white/5 transition-colors text-left"
-                        >
-                            <span className="text-xs text-gray-500 uppercase tracking-wider flex items-center gap-1 group-hover:text-gray-400">
-                                <ArrowLeft className="w-3 h-3 transition-transform group-hover:-translate-x-1" /> Previous
-                            </span>
-                            <span className="text-lg font-bold text-gray-300 group-hover:text-white transition-colors">
-                                {prevConcept.label}
-                            </span>
-                        </button>
-                    ) : <div />}
-
-                    {nextConcept ? (
-                        <button
-                            onClick={() => onNavigate && onNavigate(nextConcept.id)}
-                            className="group flex flex-col items-end gap-1 p-2 rounded-xl hover:bg-white/5 transition-colors text-right"
-                        >
-                            <span className="text-xs text-gray-500 uppercase tracking-wider flex items-center gap-1 group-hover:text-gray-400">
-                                Next <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
-                            </span>
-                            <span className="text-lg font-bold text-gray-300 group-hover:text-white transition-colors">
-                                {nextConcept.label}
-                            </span>
-                        </button>
-                    ) : <div />}
-                </div>
-            </div>
         </div>
     );
 }

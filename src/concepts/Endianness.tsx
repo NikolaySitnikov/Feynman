@@ -48,7 +48,7 @@ export function Endianness({ hierarchy, ...props }: any) {
     // Let's do custom mapping to preserve the nice visuals.
 
     const explanation = (
-        <div className="space-y-6">
+        <>
             <p className="text-lg text-gray-300 leading-relaxed">
                 <span className="text-white font-bold">Endianness</span> describes the order bytes are stored in memory.
                 It's like deciding whether to write "Left-to-Right" or "Right-to-Left".
@@ -86,7 +86,7 @@ export function Endianness({ hierarchy, ...props }: any) {
                     <strong>Critical:</strong> Sending data between a PC (Little) and the Internet (Big) requires swapping bytes, or the data will be corrupted!
                 </p>
             </div>
-        </div>
+        </>
     );
 
     const visualization = (

@@ -37,7 +37,7 @@ export function WordSize({ hierarchy, ...props }: any) {
     };
 
     const explanation = (
-        <div className="space-y-6">
+        <>
             <p className="text-lg text-gray-300 leading-relaxed">
                 <span className="text-white font-bold">Word Size</span> is the native width of the CPU's registers and data paths.
                 It determines how much data the processor can swallow in a single gulp.
@@ -86,7 +86,7 @@ export function WordSize({ hierarchy, ...props }: any) {
                     64-bit CPUs can address effectively infinite RAM (16 Exabytes).
                 </p>
             </div>
-        </div>
+        </>
     );
 
     const visualization = (

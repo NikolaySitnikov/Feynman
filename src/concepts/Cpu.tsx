@@ -75,7 +75,7 @@ export function Cpu({ hierarchy, ...props }: any) {
     };
 
     const explanation = (
-        <div className="space-y-6">
+        <>
             <p className="text-lg text-gray-300 leading-relaxed">
                 The <span className="text-white font-bold">CPU</span> executes instructions one by one.
                 It follows the <strong>Fetch-Decode-Execute</strong> cycle.
@@ -108,7 +108,7 @@ export function Cpu({ hierarchy, ...props }: any) {
                     Our simulation runs slowly so you can see the magic happen!
                 </p>
             </div>
-        </div>
+        </>
     );
 
     const visualization = (
