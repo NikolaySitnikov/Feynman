@@ -338,7 +338,7 @@ export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps
                 </main>
             </div>
             {/* Persistent Footer */}
-            {(prevConcept || nextConcept) && (
+            {(prevConcept || nextConcept) && !isMobileMenuOpen && (
                 <div className="fixed bottom-0 left-0 right-0 z-30 bg-[#0a0a0a]/90 backdrop-blur-xl border-t border-white/10">
                     <div className="max-w-5xl mx-auto w-full px-6 md:px-12 py-4 flex justify-between items-center">
                         {prevConcept ? (
