@@ -1,147 +1,206 @@
-import { useState } from 'react';
-import { ConceptContainer } from '../components/common/ConceptContainer';
-import { BitGroup } from '../components/common/BitGroup';
-import { DataReadout } from '../components/common/DataReadout';
-import { Calculator } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Calculator, Zap, ArrowRight, RotateCcw } from 'lucide-react';
+import { ConceptContainer } from '../components/common/ConceptContainer';
 
-export function BinaryNumbers({ hierarchy, ...props }: any) {
-    const [bits, setBits] = useState([false, false, false, false, false]); // 5 bits
+// --- Visualization Component ---
 
-    const toggleBit = (index: number) => {
-        const newBits = [...bits];
-        newBits[index] = !newBits[index];
-        setBits(newBits);
+function BinaryVisualizer() {
+    const [value, setValue] = useState(42);
+
+    // Create array of 8 bits (powers of 2)
+    const bits = Array.from({ length: 8 }, (_, i) => {
+        const power = 7 - i;
+        const placeValue = Math.pow(2, power);
+        const isOn = (value & placeValue) !== 0;
+        return { index: i, power, placeValue, isOn };
+    });
+
+    const toggleBit = (placeValue: number) => {
+        setValue(prev => prev ^ placeValue);
     };
 
-    const decimalValue = bits.reduce((acc, isOn, index) => {
-        return acc + (isOn ? Math.pow(2, bits.length - 1 - index) : 0);
-    }, 0);
+    return (
+        <div className="flex flex-col items-center gap-12 w-full max-w-4xl mx-auto">
+            {/* 1. The Bits (Switches) */}
+            <div className="flex flex-wrap justify-center gap-2 md:gap-4 perspective-1000">
+                {bits.map((bit) => (
+                    <motion.button
+                        key={bit.placeValue}
+                        onClick={() => toggleBit(bit.placeValue)}
+                        className={`
+                            relative flex flex-col items-center w-16 md:w-20 h-32 md:h-40 rounded-xl border-2 transition-all duration-300 group
+                            ${bit.isOn
+                                ? 'bg-purple-500/20 border-purple-500 shadow-[0_0_30px_-5px_rgba(168,85,247,0.4)]'
+                                : 'bg-black/40 border-white/10 hover:border-white/20 hover:bg-white/5'}
+                        `}
+                        whileHover={{ y: -5, scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                    >
+                        {/* Top Label (Place Value) */}
+                        <div className="mt-3 text-xs md:text-sm font-mono text-gray-400 font-bold tracking-wider">
+                            {bit.placeValue}
+                        </div>
 
-    // Explanation
-    const explanation = (
-        <div className="space-y-6">
-            <p className="text-lg text-gray-300 leading-relaxed">
-                In <span className="text-purple-400 font-bold">Binary (Base-2)</span>, the position of each bit determines its value.
-                Just like Base-10 has 1s, 10s, and 100s places, Base-2 has 1s, 2s, 4s, 8s, 16s, and so on.
-            </p>
+                        {/* Middle (The Bit State) */}
+                        <div className="flex-1 flex items-center justify-center">
+                            <motion.div
+                                key={bit.isOn ? 'on' : 'off'}
+                                initial={{ scale: 0.5, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                className={`text-3xl md:text-5xl font-bold font-mono ${bit.isOn ? 'text-white drop-shadow-lg' : 'text-gray-700'}`}
+                            >
+                                {bit.isOn ? '1' : '0'}
+                            </motion.div>
+                        </div>
 
-            <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                    <Calculator className="w-5 h-5 text-green-400" />
-                    Calculating Value
-                </h3>
-                <p className="text-gray-300 mb-4 text-sm">
-                    To transform binary to decimal, you simply <span className="text-white font-bold">add up the values</span> of all positions where the bit is 1.
-                </p>
-                <div className="font-mono text-sm bg-black/30 p-3 rounded-lg border border-white/5 space-y-1">
-                    <div className="text-gray-500">// Example: 10101</div>
-                    <div>
-                        <span className="text-purple-400">1</span>×16 + <span className="text-gray-600">0</span>×8 + <span className="text-purple-400">1</span>×4 + <span className="text-gray-600">0</span>×2 + <span className="text-purple-400">1</span>×1 = <span className="text-green-400 font-bold">21</span>
+                        {/* Bottom Indicator (Light) */}
+                        <div className="mb-4">
+                            <div className={`w-2 h-2 rounded-full transition-colors duration-300 ${bit.isOn ? 'bg-purple-400 shadow-[0_0_10px_2px_rgba(168,85,247,0.8)]' : 'bg-gray-800'}`} />
+                        </div>
+
+                        {/* Active Glow Background */}
+                        {bit.isOn && (
+                            <div className="absolute inset-0 bg-gradient-to-b from-purple-500/10 to-transparent rounded-xl pointer-events-none" />
+                        )}
+                    </motion.button>
+                ))}
+            </div>
+
+            {/* 2. The Calculation (Sum) */}
+            <div className="bg-white/5 p-6 md:p-8 rounded-2xl border border-white/10 w-full backdrop-blur-sm">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+
+                    {/* The Math */}
+                    <div className="flex-1 text-center md:text-left">
+                        <div className="text-gray-400 text-sm mb-2 font-mono uppercase tracking-widest">The Math</div>
+                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 font-mono text-lg md:text-xl text-gray-300">
+                            {bits.filter(b => b.isOn).map((b, i, arr) => (
+                                <React.Fragment key={b.placeValue}>
+                                    <span className="text-purple-400 font-bold">{b.placeValue}</span>
+                                    {i < arr.length - 1 && <span className="text-gray-600">+</span>}
+                                </React.Fragment>
+                            ))}
+                            {value === 0 && <span className="text-gray-600 italic">0 (no bits set)</span>}
+                        </div>
+                    </div>
+
+                    {/* Equals Arrow */}
+                    <ArrowRight className="hidden md:block w-8 h-8 text-gray-600" />
+
+                    {/* The Result */}
+                    <div className="flex flex-col items-center ml-0 md:ml-4 min-w-[120px]">
+                        <div className="text-gray-400 text-sm mb-1 font-mono uppercase tracking-widest">Decimal</div>
+                        <motion.div
+                            key={value}
+                            initial={{ y: 20, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-gray-400 tabular-nums tracking-tight"
+                        >
+                            {value}
+                        </motion.div>
                     </div>
                 </div>
             </div>
 
-            <div className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-4">
-                <h4 className="text-purple-400 font-bold text-sm uppercase tracking-wide mb-2">Powers of 2</h4>
-                <div className="flex gap-2 flex-wrap text-sm font-mono text-gray-400">
-                    {Array.from({ length: 8 }).map((_, i) => (
-                        <span key={i} className="bg-black/20 px-2 py-1 rounded">2^{i}={Math.pow(2, i)}</span>
-                    ))}
-                </div>
-            </div>
-        </div>
-    );
-
-    // Visualization
-    const visualization = (
-        <div className="flex flex-col items-center gap-12 w-full max-w-2xl">
-            {/* Bit Group */}
-            <div className="flex justify-center w-full">
-                <BitGroup
-                    bits={bits}
-                    onChange={toggleBit}
-                    grouping="none"
-                    showWeights={true}
-                    size="lg" // Larger for this focused demo
-                />
-            </div>
-
-            {/* Live Math Equation */}
-            <div className="min-h-[80px] w-full flex flex-col items-center justify-center p-4 bg-black/40 rounded-2xl border border-white/10">
-                <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3 text-sm md:text-lg font-mono">
-                    <AnimatePresence>
-                        {bits.map((isOn, index) => {
-                            const weight = Math.pow(2, bits.length - 1 - index);
-                            if (!isOn) return null; // Only show active additions
-
-                            // Check if this is the first active item to hide the "+"
-                            const isFirstActive = bits.slice(0, index).every(b => !b);
-
-                            return (
-                                <motion.div
-                                    key={index}
-                                    initial={{ opacity: 0, scale: 0.5, y: 10 }}
-                                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                                    exit={{ opacity: 0, scale: 0.5, width: 0 }}
-                                    className="flex items-center gap-2"
-                                    layout
-                                >
-                                    {!isFirstActive && <span className="text-gray-600 font-bold">+</span>}
-                                    <span className="bg-purple-500/20 text-purple-300 px-2 py-1 rounded border border-purple-500/30 font-bold shadow-[0_0_10px_rgba(168,85,247,0.2)]">
-                                        {weight}
-                                    </span>
-                                </motion.div>
-                            );
-                        })}
-                    </AnimatePresence>
-
-                    {decimalValue === 0 && (
-                        <span className="text-gray-500 italic">Toggle bits to see the math...</span>
-                    )}
-
-                    {decimalValue > 0 && (
-                        <motion.div
-                            className="flex items-center gap-3 ml-2"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                        >
-                            <span className="text-gray-400 font-bold">=</span>
-                            <span className="text-white font-bold text-2xl">{decimalValue}</span>
-                        </motion.div>
-                    )}
-                </div>
-            </div>
-
-            {/* Readouts */}
-            <div className="flex justify-center gap-6 w-full">
-                <DataReadout
-                    label="Binary"
-                    value={bits.map(b => b ? '1' : '0').join('')}
-                    width="fixed"
-                />
-                <DataReadout
-                    label="Decimal"
-                    value={decimalValue}
-                    color="text-green-400"
-                    width="fixed"
+            {/* 3. Reverse Input Control */}
+            <div className="flex items-center gap-4 bg-black/20 p-4 rounded-xl border border-white/5">
+                <span className="text-gray-400 text-sm">Set Value directly:</span>
+                <input
+                    type="number"
+                    min={0}
+                    max={255}
+                    value={value}
+                    onChange={(e) => {
+                        const val = parseInt(e.target.value) || 0;
+                        setValue(Math.min(255, Math.max(0, val)));
+                    }}
+                    className="w-24 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-purple-500 transition-colors text-center"
                 />
             </div>
         </div>
     );
+}
 
+// --- Main Concept Component ---
+
+export default function BinaryNumbers(props: any) {
     return (
         <ConceptContainer
-            title="Binary Numbers"
-            hierarchy={hierarchy || ["Core Concepts", "Binary Math"]}
-            explanation={explanation}
-            visualization={visualization}
-            onReset={() => setBits(Array(5).fill(false))}
             {...props}
+            title="Binary Number System"
+            explanation={
+                <>
+                    <div className="space-y-8">
+                        {/* 1. The Problem */}
+                        <section>
+                            <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
+                                <span className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center text-red-400 text-lg font-bold">1</span>
+                                The Problem: How do we count with only two fingers?
+                            </h2>
+                            <p>
+                                Imagine a world where you only have two numbers: <strong>0 and 1</strong>.
+                                Maybe you're a light switch (ON/OFF). Maybe you're a magnet (North/South).
+                                Maybe you're a computer chip that relies on voltage (High/Low).
+                            </p>
+                            <p className="mt-4">
+                                This is the reality for computers. They don't have ten fingers like us; they have billions of tiny switches.
+                                <span className="text-yellow-200/90 font-medium"> But here's the headache:</span> How do you represent a number like "42"
+                                or "1,000,000" if you can only count to one?
+                            </p>
+                        </section>
+
+                        {/* 2. The Solution */}
+                        <section>
+                            <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
+                                <span className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400 text-lg font-bold">2</span>
+                                The Solution: Place Value (But Faster)
+                            </h2>
+                            <p>
+                                We actually solved this problem thousands of years ago with our normal (decimal) numbers, we just don't think about it.
+                                When you write <strong>243</strong>, you are actually saying:
+                            </p>
+                            <div className="my-6 p-6 bg-white/5 rounded-xl font-mono text-center border-l-4 border-blue-500/50">
+                                (2 × 100) + (4 × 10) + (3 × 1)
+                            </div>
+                            <p>
+                                Each position is worth <strong>10 times</strong> the one before it. The "1s place", the "10s place", the "100s place".
+                            </p>
+                            <p className="mt-4">
+                                Binary does the exact same thing, but instead of multiplying by 10, we <strong>multiply by 2</strong>.
+                                We have the "1s place", the "2s place", the "4s place", the "8s place", and so on.
+                            </p>
+                        </section>
+
+                        {/* 3. The Aha Moment */}
+                        <section>
+                            <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
+                                <span className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400 text-lg font-bold">3</span>
+                                The "Aha!" Moment
+                            </h2>
+                            <p>
+                                Here is the beautiful trick: <span className="text-purple-300 font-medium">Any whole number can be made by adding up specific powers of 2.</span>
+                            </p>
+                            <p className="mt-4">
+                                Want to make <strong>13</strong>? That's an 8, a 4, and a 1.
+                                <br />
+                                <code className="bg-black/30 px-2 py-1 rounded text-purple-300">8 + 4 + 1 = 13</code>
+                            </p>
+                            <p className="mt-4">
+                                In binary, we just put a "1" in those slots and a "0" everywhere else:
+                                <br />
+                                <code className="bg-black/30 px-2 py-1 rounded text-purple-300">1101</code> (one 8, one 4, no 2s, one 1).
+                            </p>
+                        </section>
+                    </div>
+                </>
+            }
+            visualization={<BinaryVisualizer />}
             experiments={[
-                "Make the number 31 (all bits ON).",
-                "Make the number 16 (only the first bit ON).",
-                "Notice how each position to the left is exactly double the value."
+                "Make the number 255. Note how every single bit must be turned ON.",
+                "Make the number 1. Note how only the right-most bit is ON.",
+                "Try to make an odd number. Notice that the '1' bit (the last one) is ALWAYS on for odd numbers. Can you see why?",
+                "Type '128' in the input box. See how the heavy lifting moves to the left?"
             ]}
         />
     );
