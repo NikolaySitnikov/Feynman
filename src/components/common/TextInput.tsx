@@ -18,8 +18,9 @@ export function TextInput({
     placeholder,
     maxLength,
     fontMono = false,
+    uppercase = false,
     className = ''
-}: TextInputProps) {
+}: TextInputProps & { uppercase?: boolean }) {
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
         onChange(e.target.value);
@@ -39,6 +40,7 @@ export function TextInput({
                     text-white placeholder-gray-600 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50
                     transition-all
                     ${fontMono ? 'font-mono' : 'font-sans'}
+                    ${uppercase ? 'uppercase' : ''}
                 `}
             />
         </div>
