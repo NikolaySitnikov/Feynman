@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Zap, MousePointerClick } from 'lucide-react';
+import { Zap, AlertTriangle, Lightbulb, Sparkles } from 'lucide-react';
 import { ConceptContainer } from '../components/common/ConceptContainer';
 import { InteractiveTrigger } from '../components/common/InteractiveTrigger';
+import { ConceptHighlight } from '../components/common/ConceptHighlight';
+import { InlineHighlight } from '../components/common/InlineHighlight';
+import { InteractiveBox } from '../components/common/InteractiveBox';
 
 export function Bit(props: any) {
     const [switches, setSwitches] = useState([false, false]); // 2 bits initially
@@ -16,11 +19,6 @@ export function Bit(props: any) {
     };
 
     const decimalValue = switches.reduce((acc, on, i) => {
-        // Bits are typically read right-to-left for value (2^0, 2^1...), 
-        // but visually we often present them left-to-right.
-        // Let's assume standard big-endian visual (left is MSB) for simplicity in explanation context:
-        // Actually, let's treat the RIGHTMOST bit as 1 (2^0).
-        // If switches is [bit1, bit0], then index 0 is 2^1, index 1 is 2^0.
         const power = switches.length - 1 - i;
         return acc + (on ? Math.pow(2, power) : 0);
     }, 0);
@@ -31,10 +29,7 @@ export function Bit(props: any) {
     const explanation = (
         <>
             {/* 1. THE PROBLEM */}
-            <section className="space-y-4">
-                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <span className="text-purple-400">01.</span> The Problem
-                </h3>
+            <ConceptHighlight title="The Problem" color="red" icon={AlertTriangle}>
                 <p className="leading-relaxed">
                     Imagine you have a friend who lives on a distant mountain top. You want to tell them a number,
                     but they can't hear you. You only have a powerful flashlight.
@@ -43,20 +38,19 @@ export function Bit(props: any) {
                     How do you "speak" using only light?
                 </p>
                 <p className="leading-relaxed">
-                    You can't shout "Five!". But you <em>can</em> turn the light <strong>ON</strong> or <strong>OFF</strong>.
+                    You can't shout "Five!". But you <em>can</em> turn the light <InlineHighlight color="amber">ON</InlineHighlight> or <InlineHighlight color="amber">OFF</InlineHighlight>.
                     That is the fundamental constraint of a computer processor. It's just a rock (silicon) infused with
                     billions of tiny switches. It doesn't know "A" or "Z". It only knows "Current Flowing" (1) or "No Current" (0).
                 </p>
-            </section>
+            </ConceptHighlight>
+
+            <div className="my-8"></div>
 
             {/* 2. THE ANALOGY */}
-            <section className="space-y-4">
-                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <span className="text-blue-400">02.</span> The Solution: The Bit
-                </h3>
-                <div className="bg-yellow-500/10 border-l-4 border-yellow-500 p-4 rounded-r-xl">
-                    <p className="italic text-yellow-200">
-                        "Bit" is short for <strong>Bi</strong>nary <strong>Di</strong>git.
+            <ConceptHighlight title="The Solution: The Bit" color="blue" icon={Lightbulb}>
+                <div className="bg-purple-500/10 border-l-4 border-purple-500 p-4 rounded-r-xl mb-4">
+                    <p className="italic text-purple-200">
+                        "Bit" is short for <InlineHighlight color="purple">Bi</InlineHighlight>nary <InlineHighlight color="purple">Di</InlineHighlight>git.
                         It is the atom of information.
                     </p>
                 </div>
@@ -64,55 +58,46 @@ export function Bit(props: any) {
                     A single switch is boring. It can only say two things: "Yes/No", "True/False", "On/Off".
                     But what if we add a second switch?
                 </p>
+            </ConceptHighlight>
 
-                <div className="my-8 space-y-6">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                        <MousePointerClick className="w-5 h-5 text-purple-400" />
-                        Try It Yourself
-                    </h3>
-
-                    <InteractiveTrigger onClick={() => setIsInteractive(true)} />
-
-                    <p className="text-sm text-gray-400">
+            <InteractiveBox title="Try It Yourself">
+                <div className="space-y-4">
+                    <InteractiveTrigger onClick={() => setIsInteractive(true)} className="my-4" />
+                    <p className="text-sm text-gray-400 text-center">
                         In the visualization, toggle the switches. Watch how the <strong>Decimal Value</strong> changes instantly.
                         Can you create the number {patternCount - 1}?
                     </p>
                 </div>
-            </section>
+            </InteractiveBox>
 
             {/* 3. THE AHA MOMENT */}
-            <section className="space-y-4">
-                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <span className="text-green-400">03.</span> The "Aha!" Moment
-                </h3>
-                <p>
-                    Here is the magic trick: We don't care about the electricity. We care about the <strong>Pattern</strong>.
+            <ConceptHighlight title="The 'Aha!' Moment" color="green" icon={Sparkles}>
+                <p className="mb-4">
+                    Here is the magic trick: We don't care about the electricity. We care about the <InlineHighlight color="green">Pattern</InlineHighlight>.
                 </p>
-                <div className="bg-white/5 border border-white/10 rounded-xl p-4 space-y-2">
-                    <div className="flex justify-between items-center text-sm">
-                        <span>OFF - OFF</span>
+                <div className="bg-white/5 border border-white/10 rounded-xl p-4 space-y-2 font-mono text-sm">
+                    <div className="flex justify-between items-center">
+                        <span className="text-gray-400">OFF - OFF</span>
                         <span className="text-gray-500">Pattern 0</span>
                     </div>
-                    <div className="flex justify-between items-center text-sm">
-                        <span>OFF - ON</span>
+                    <div className="flex justify-between items-center">
+                        <span className="text-gray-400">OFF - <span className="text-amber-400">ON</span></span>
                         <span className="text-gray-500">Pattern 1</span>
                     </div>
-                    <div className="flex justify-between items-center text-sm">
-                        <span>ON - OFF</span>
+                    <div className="flex justify-between items-center">
+                        <span className="text-gray-400"><span className="text-amber-400">ON</span> - OFF</span>
                         <span className="text-gray-500">Pattern 2</span>
                     </div>
-                    <div className="flex justify-between items-center text-sm">
-                        <span>ON - ON</span>
+                    <div className="flex justify-between items-center">
+                        <span className="text-white font-bold"><span className="text-amber-400">ON</span> - <span className="text-amber-400">ON</span></span>
                         <span className="text-white font-bold">Pattern 3</span>
                     </div>
                 </div>
-                <p>
+                <p className="mt-4">
                     With just two switches, we can distinguish 4 unique states. If we agree that "Pattern 3" means "Pizza",
                     suddenly we are sending complex messages just by flipping switches!
                 </p>
-            </section>
-
-
+            </ConceptHighlight>
         </>
     );
 

@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import { Hash, Package, ArrowRight, Binary } from 'lucide-react';
 import { ConceptContainer } from '../components/common/ConceptContainer';
 import { InteractiveTrigger } from '../components/common/InteractiveTrigger';
+import { ConceptHighlight } from '../components/common/ConceptHighlight';
+import { InlineHighlight } from '../components/common/InlineHighlight';
 
 // --- Sub-Components for Visualization ---
-
-
 
 function BitToggle({ isOn, label, onToggle }: { isOn: boolean; label: string; onToggle: () => void }) {
     return (
@@ -90,14 +90,10 @@ function NibblePacker({ title, bits, onChange, showMath = true }: { title: strin
     );
 }
 
-
-export function Hexadecimal({ hierarchy, ...props }: any) {
-    // State for interactive mode
-    // We'll manage two Nibbles (High and Low) to make a Byte
+export default function Hexadecimal({ hierarchy, ...props }: any) {
     const [highNibble, setHighNibble] = useState([false, false, false, false]); // 8, 4, 2, 1
     const [lowNibble, setLowNibble] = useState([false, false, false, false]);
     const [isInteractive, setIsInteractive] = useState(false);
-
 
     const toggleHigh = (idx: number) => {
         const newBits = [...highNibble];
@@ -116,7 +112,6 @@ export function Hexadecimal({ hierarchy, ...props }: any) {
         setLowNibble([false, false, false, false]);
     };
 
-    // Calculate Byte Value
     const highVal = highNibble.reduce((acc, b, i) => acc + (b ? [8, 4, 2, 1][i] : 0), 0);
     const lowVal = lowNibble.reduce((acc, b, i) => acc + (b ? [8, 4, 2, 1][i] : 0), 0);
     const byteVal = (highVal << 4) | lowVal;
@@ -124,11 +119,7 @@ export function Hexadecimal({ hierarchy, ...props }: any) {
     const explanation = (
         <>
             {/* 1. The Problem */}
-            <div className="space-y-4">
-                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <Binary className="w-5 h-5 text-red-400" />
-                    The Problem: Binary is Messy
-                </h3>
+            <ConceptHighlight title="The Problem: Binary is Messy" color="red" icon={Binary}>
                 <p className="text-lg text-gray-300 leading-relaxed">
                     Imagine you're trying to tell a friend your Wi-Fi password. It's binary.
                     You say: <span className="font-mono bg-white/10 px-1 rounded text-red-300">1101011011110001</span>.
@@ -139,21 +130,19 @@ export function Hexadecimal({ hierarchy, ...props }: any) {
                     It's too long, repetitive, and prone to "off-by-one" copy-paste errors.
                     We need a way to <strong>compress</strong> it without losing information.
                 </p>
-            </div>
+            </ConceptHighlight>
+
+            <div className="my-8"></div>
 
             {/* 2. The Analogy */}
-            <div className="space-y-4">
-                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <Package className="w-5 h-5 text-yellow-400" />
-                    The Solution: The "Nibble Packer"
-                </h3>
+            <ConceptHighlight title="The Solution: The 'Nibble Packer'" color="amber" icon={Package}>
                 <p className="text-lg text-gray-300 leading-relaxed">
                     Think of binary digits (bits) as loose items—like loose eggs. Carrying 16 loose eggs is risky.
                     But what if we packed them?
                 </p>
-                <div className="bg-white/5 border-l-4 border-yellow-500 pl-6 py-4 rounded-r-xl">
-                    <p className="text-gray-300 italic">
-                        "Hexadecimal is just a zipping tool. It takes exactly <strong>4 bits</strong> and packs them into <strong>1 digit</strong>."
+                <div className="bg-amber-500/10 border-l-4 border-amber-500 pl-6 py-4 rounded-r-xl my-4">
+                    <p className="text-amber-200 italic">
+                        "Hexadecimal is just a zipping tool. It takes exactly <InlineHighlight color="amber">4 bits</InlineHighlight> and packs them into <InlineHighlight color="amber">1 digit</InlineHighlight>."
                     </p>
                 </div>
                 <p className="text-lg text-gray-300 leading-relaxed">
@@ -161,32 +150,30 @@ export function Hexadecimal({ hierarchy, ...props }: any) {
                     A group of 4 bits (called a "nibble") can have 16 possible combinations (0000 to 1111).
                     So, we invented a number system with 16 digits to match exactly!
                 </p>
-            </div>
+            </ConceptHighlight>
+
+            <div className="my-8"></div>
 
             {/* 3. The Details (A-F) */}
-            <div className="bg-purple-900/10 border border-purple-500/20 rounded-xl p-6 relative overflow-hidden">
-                <div className="absolute -right-4 -top-4 text-purple-900/20 rotate-12">
-                    <Hash className="w-32 h-32" />
-                </div>
-                <h4 className="text-purple-400 font-bold mb-4 z-10 relative">The 16 Digit Alphabet</h4>
+            <ConceptHighlight title="The 16 Digit Alphabet" color="purple" icon={Hash}>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 z-10 relative">
                     <div className="space-y-1">
-                        <div className="text-xs text-gray-500 uppercase">Decimal 0-9</div>
+                        <div className="text-xs text-gray-400 uppercase">Decimal 0-9</div>
                         <div className="font-mono text-white text-lg">0 1 2 3 ... 9</div>
                         <div className="text-xs text-green-400">Same as usual ✅</div>
                     </div>
                     <div className="space-y-1 col-span-2">
-                        <div className="text-xs text-gray-500 uppercase">Decimal 10-15</div>
-                        <div className="flex gap-2 font-mono font-bold text-xl text-yellow-400">
+                        <div className="text-xs text-gray-400 uppercase">Decimal 10-15</div>
+                        <div className="flex gap-2 font-mono font-bold text-xl text-amber-400">
                             <span>A</span> <span>B</span> <span>C</span> <span>D</span> <span>E</span> <span>F</span>
                         </div>
-                        <div className="text-xs text-yellow-500/80">We ran out of numbers, so we used letters!</div>
+                        <div className="text-xs text-amber-500/80">We ran out of numbers, so we used letters!</div>
                     </div>
                 </div>
                 <div className="mt-4 pt-4 border-t border-purple-500/20 text-sm text-gray-400">
                     A=10, B=11, C=12, D=13, E=14, F=15.
                 </div>
-            </div>
+            </ConceptHighlight>
 
             {/* 4. Trigger */}
             <div className="mt-8">
@@ -283,7 +270,4 @@ export function Hexadecimal({ hierarchy, ...props }: any) {
     );
 }
 
-// Make sure to export default for registry laziness if needed, 
-// though registry.ts uses named exports often. 
-// But the registry loader tries to find *any* component export.
-export default Hexadecimal;
+

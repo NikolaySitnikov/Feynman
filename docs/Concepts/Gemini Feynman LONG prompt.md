@@ -144,27 +144,56 @@ import { motion, AnimatePresence } from 'framer-motion';
 ```
 
 ### UI/UX Design System
-
 > [!IMPORTANT]
 > **MANDATORY IMPLEMENTATION PATTERN**
 > You MUST use the `ConceptPageTemplate` to ensure navigation props are passed correctly.
+> Additionally, you MUST use the following **Standard Components** for all rich text formatting. Do NOT use ad-hoc Tailwind styling for concept highlights or colored text blocks.
 >
 > ```tsx
-> import type { ConceptPageProps } from '../types'; // Adjust path
-> 
+> import type { ConceptPageProps } from '../types';
+> import { ConceptHighlight } from '../components/common/ConceptHighlight';
+> import { InlineHighlight } from '../components/common/InlineHighlight';
+> import { InteractiveBox } from '../components/common/InteractiveBox';
+> import { Lightbulb, AlertTriangle, Zap } from 'lucide-react';
+>
 > export function ConceptName({ hierarchy, ...props }: ConceptPageProps) {
->   // ...
+>   const explanation = (
+>       <div className="space-y-6">
+>           {/* 1. CONCEPT HIGHLIGHT: Use for main sections, analogies, or warnings */}
+>           <ConceptHighlight title="The Problem" color="red" icon={AlertTriangle}>
+>               <p>
+>                   This is the standard way to highlight a block of text.
+>                   Use <InlineHighlight color="blue">InlineHighlight</InlineHighlight> for important terms inside text.
+>               </p>
+>           </ConceptHighlight>
+>
+>           {/* 2. INLINE HIGHLIGHT: Use for specific keywords. Colors: blue, red, green, purple, amber */}
+>           <p>
+>               Ideally, every concept page should start with a <InlineHighlight color="red">Problem</InlineHighlight> and end with a <InlineHighlight color="green">Solution</InlineHighlight>.
+>           </p>
+>
+>           {/* 3. INTERACTIVE BOX: Use to wrap the InteractiveTrigger */}
+>           <InteractiveBox title="Try It Yourself" icon={Zap}>
+>               <p className="text-gray-300 mb-4">
+>                   Click below to start the simulation.
+>               </p>
+>               <InteractiveTrigger onClick={() => setIsInteractiveOpen(true)} />
+>           </InteractiveBox>
+>       </div>
+>   );
+>
 >   return (
->     <ConceptContainer 
->       {...props} // CRITICAL: Must spread props for navigation headers/back buttons
->       // ...
+>     <ConceptContainer
+>       title="Concept Name"
+>       explanation={explanation}
+>       visualization={<ConceptVisualizer />}
+>       {...props}
 >     />
 >   )
 > }
 > ```
 
 ### UI/UX Design System
-
 ```
 COLOR PALETTE (Dark Mode Primary):
 ─────────────────────────────────
@@ -175,7 +204,7 @@ Border:         #2a2a3a (subtle borders)
 Border Focus:   #3b82f6 (focus rings)
 
 Primary:        #3b82f6 → #60a5fa (blue gradient)
-Secondary:      #8b5cf6 → #a78bfa (purple gradient)  
+Secondary:      #8b5cf6 → #a78bfa (purple gradient)
 Success:        #10b981 → #34d399 (green gradient)
 Warning:        #f59e0b → #fbbf24 (amber gradient)
 Error:          #ef4444 → #f87171 (red gradient)
@@ -242,6 +271,7 @@ Spring:         { stiffness: 300, damping: 30 } for playful
 >
 
 // CODE DISPLAY WITH HIGHLIGHTING
+// Use this pattern for code snippets inside visualizations
 <div className="font-mono text-sm bg-black/40 rounded-lg p-4 border border-white/5">
   <pre className="text-slate-300">
     <span className="text-purple-400">const</span>{" "}
@@ -257,9 +287,9 @@ Spring:         { stiffness: 300, damping: 30 } for playful
     <span className="text-slate-400">Speed</span>
     <span className="text-white font-mono">{value}ms</span>
   </div>
-  <input 
-    type="range" 
-    min={0} 
+  <input
+    type="range"
+    min={0}
     max={100}
     value={value}
     onChange={(e) => setValue(Number(e.target.value))}
@@ -275,7 +305,7 @@ Spring:         { stiffness: 300, damping: 30 } for playful
 >
   Run Animation
 </motion.button>
-
+```
 // STATUS INDICATOR
 <div className="flex items-center gap-2">
   <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />

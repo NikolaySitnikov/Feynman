@@ -9,7 +9,7 @@ interface ConceptHighlightProps {
     /** Optional custom icon, defaults to Lightbulb */
     icon?: LucideIcon;
     /** Color theme key (blue, purple, etc.) - simple support for now */
-    color?: 'blue' | 'purple' | 'green';
+    color?: 'blue' | 'purple' | 'green' | 'red' | 'amber';
 }
 
 export function ConceptHighlight({
@@ -24,6 +24,8 @@ export function ConceptHighlight({
         blue: { bg: 'bg-blue-500/5', border: 'border-blue-500/10', icon: 'text-blue-400' },
         purple: { bg: 'bg-purple-500/5', border: 'border-purple-500/10', icon: 'text-purple-400' },
         green: { bg: 'bg-green-500/5', border: 'border-green-500/10', icon: 'text-green-400' },
+        red: { bg: 'bg-red-500/5', border: 'border-red-500/10', icon: 'text-red-400' },
+        amber: { bg: 'bg-amber-500/5', border: 'border-amber-500/10', icon: 'text-amber-400' },
     };
 
     const theme = colors[color] || colors.blue;

@@ -4,7 +4,9 @@ import { InteractiveTrigger } from '../components/common/InteractiveTrigger';
 import { BitGroup } from '../components/common/BitGroup';
 import { DataReadout } from '../components/common/DataReadout';
 import { InputSlider } from '../components/common/InputSlider';
-import { Box, Package, Type, Palette } from 'lucide-react';
+import { Package, Type, Palette, AlertTriangle } from 'lucide-react';
+import { ConceptHighlight } from '../components/common/ConceptHighlight';
+import { InlineHighlight } from '../components/common/InlineHighlight';
 
 export function Byte({ hierarchy, ...props }: any) {
     // State for the byte value (0-255)
@@ -54,56 +56,49 @@ export function Byte({ hierarchy, ...props }: any) {
     const explanation = (
         <>
             {/* 1. The Problem */}
-            <div className="space-y-4">
-                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <Box className="w-5 h-5 text-red-400" />
-                    The "Loose Change" Problem
-                </h3>
+            <ConceptHighlight title="The 'Loose Change' Problem" color="red" icon={AlertTriangle}>
                 <p>
                     Imagine trying to buy a house using only pennies. You'd have millions of tiny coins to count, carry, and track. It would be a nightmare.
                 </p>
                 <p>
-                    In computing, a single <strong>Bit</strong> is like that penny. It's too small to be useful on its own. It can only say "Yes" or "No". You can't write a letter, store a color, or count past 1 with just a single bit.
+                    In computing, a single <InlineHighlight color="blue">Bit</InlineHighlight> is like that penny. It's too small to be useful on its own. It can only say "Yes" or "No". You can't write a letter, store a color, or count past 1 with just a single bit.
                 </p>
-            </div>
+            </ConceptHighlight>
+
+            <div className="my-8"></div>
 
             {/* 2. The Solution / Analogy */}
-            <div className="space-y-4">
-                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <Package className="w-5 h-5 text-blue-400" />
-                    The Standard Carton
-                </h3>
+            <ConceptHighlight title="The Standard Carton" color="blue" icon={Package}>
                 <p>
                     So, computer engineers decided to standardise. They agreed to ship bits in standard packs of <strong>8</strong>.
-                    We call this package a <span className="text-purple-400 font-bold">Byte</span>.
+                    We call this package a <InlineHighlight color="purple">Byte</InlineHighlight>.
                 </p>
                 <p>
                     A Byte is the "standard carton" of the digital world. Almost everything in your computer's memory is addressed, stored, and moved around in these 8-bit chunks.
                 </p>
-            </div>
+            </ConceptHighlight>
+
+            <div className="my-8"></div>
 
             {/* 3. The Aha Moment - Why 8? */}
-            <div className="space-y-4">
-                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <Type className="w-5 h-5 text-green-400" />
-                    Why 8? The Magic Number
-                </h3>
+            <ConceptHighlight title="Why 8? The Magic Number" color="green" icon={Type}>
                 <p>
                     Why not 10? Or 100? Because 8 bits gives us <strong className="text-white">256</strong> possible combinations (2<sup>8</sup>).
                 </p>
                 <p>
-                    This turned out to be the <em>perfect</em> amount of space to store a single letter of the English alphabet (A-Z, a-z), plus numbers (0-9), punctuation, and special control codes. This mapping is called <strong>ASCII</strong>.
+                    This turned out to be the <em>perfect</em> amount of space to store a single letter of the English alphabet (A-Z, a-z), plus numbers (0-9), punctuation, and special control codes. This mapping is called <InlineHighlight color="green">ASCII</InlineHighlight>.
                 </p>
-            </div>
+            </ConceptHighlight>
 
             {/* Interactive Trigger */}
-            <div className="py-2">
+            <div className="my-16 text-center">
                 <h3 className="text-xl font-bold text-white mb-4">See It In Action</h3>
-                <p className="mb-6">
+                <p className="mb-6 text-gray-400">
                     Launch the visualizer to see how different patterns of 8 switches can create numbers, colors, and text characters.
                 </p>
                 <InteractiveTrigger
                     onClick={() => setIsInteractiveOpen(true)}
+                    className="mx-auto"
                 />
             </div>
         </>

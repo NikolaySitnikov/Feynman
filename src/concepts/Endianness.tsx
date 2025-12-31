@@ -3,7 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ConceptContainer } from '../components/common/ConceptContainer';
 import { InteractiveTrigger } from '../components/common/InteractiveTrigger';
 import { TextInput } from '../components/common/TextInput';
-import { ArrowDownUp, Server, Cpu, Globe } from 'lucide-react';
+import { ConceptHighlight } from '../components/common/ConceptHighlight';
+import { InlineHighlight } from '../components/common/InlineHighlight';
+import { InteractiveBox } from '../components/common/InteractiveBox';
+import { ArrowDownUp, Server, Cpu, Globe, HelpCircle, Info, Zap } from 'lucide-react';
 
 export function Endianness({ hierarchy, ...props }: any) {
     const [isInteractiveOpen, setIsInteractiveOpen] = useState(false);
@@ -38,106 +41,115 @@ export function Endianness({ hierarchy, ...props }: any) {
     // EXPLANATION
     // -------------------------------------------------------------------------
     const explanation = (
-        <>
-            <h2>The Problem: Which End Goes First?</h2>
-            <p>
-                Imagine you have a number like <code className="text-purple-300">42,500,123</code>.
-                In hex, that's <code className="font-mono text-purple-300">0x0288769B</code>.
-                This number needs <strong>4 bytes</strong> of storage.
-            </p>
-            <p>
-                But computer memory is just a long single-file line of 1-byte slots (Address 0, Address 1, Address 2...).
-                So, how do we fit a 4-byte number into a 1-byte wide slot? We have to break it up and store it one byte at a time.
-            </p>
-            <p>
-                The question is: <strong>Which byte goes into Address 0?</strong>
-            </p>
-            <ul className="list-disc pl-6 space-y-2 text-gray-300">
-                <li>
-                    Should we put the "biggest" part (MSB) first? (Like writing English numbers: Left-to-Right)
-                </li>
-                <li>
-                    Or the "smallest" part (LSB) first? (Like putting the units digit first)
-                </li>
-            </ul>
+        <div className="space-y-6">
 
-            <div className="my-8 p-6 bg-blue-500/10 rounded-xl border border-blue-500/20">
-                <h3 className="flex items-center gap-2 text-lg font-bold text-blue-300 mb-2">
-                    <Globe className="w-5 h-5" />
-                    The Swiftian Analogy
-                </h3>
+            {/* 1. The Problem */}
+            <ConceptHighlight title="The Problem: Which End Goes First?" color="red" icon={HelpCircle}>
+                <p>
+                    Imagine you have a number like <InlineHighlight color="purple">42,500,123</InlineHighlight>.
+                    In hex, that's <code className="font-mono text-purple-300">0x0288769B</code>.
+                    This number needs <strong>4 bytes</strong> of storage.
+                </p>
+                <p className="mt-4">
+                    But computer memory is just a long single-file line of 1-byte slots (Address 0, Address 1, Address 2...).
+                    So, how do we fit a 4-byte number into a 1-byte wide slot? We have to break it up and store it one byte at a time.
+                </p>
+                <p className="mt-4 font-bold text-white">
+                    The question is: Which byte goes into Address 0?
+                </p>
+                <ul className="list-disc pl-5 space-y-2 mt-4 text-gray-300">
+                    <li>
+                        Should we put the "biggest" part (MSB) first? (Like writing English numbers: Left-to-Right)
+                    </li>
+                    <li>
+                        Or the "smallest" part (LSB) first? (Like putting the units digit first)
+                    </li>
+                </ul>
+            </ConceptHighlight>
+
+            {/* 2. The Analogy */}
+            <ConceptHighlight title="The Swiftian Analogy" color="purple" icon={Globe}>
                 <p>
                     This is literally the plot of <em>Gulliver's Travels</em>! Two nations went to war over which end of a boiled egg to crack:
                     the Big End or the Little End.
                 </p>
-                <p className="mt-2">
+                <p className="mt-4">
                     In computers, it's the exact same "war":
-                    <br />
-                    <strong>Big-Endian</strong> systems crack the "Big End" (MSB) first.
-                    <br />
-                    <strong>Little-Endian</strong> systems crack the "Little End" (LSB) first.
                 </p>
-            </div>
+                <ul className="list-disc pl-5 space-y-2 mt-4 text-gray-300">
+                    <li>
+                        <strong className="text-red-400">Big-Endian</strong> systems crack the "Big End" (MSB) first.
+                    </li>
+                    <li>
+                        <strong className="text-green-400">Little-Endian</strong> systems crack the "Little End" (LSB) first.
+                    </li>
+                </ul>
+            </ConceptHighlight>
 
-            <h2>How It Works</h2>
-            <p>
-                Let's take our hex number <code className="font-mono">1A 2B 3C 4D</code>.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
-                <div className="bg-white/5 p-4 rounded-xl border border-white/10">
-                    <div className="flex justify-between items-center mb-2">
-                        <strong className="text-red-400">Big-Endian (BE)</strong>
-                        <span className="text-xs bg-red-500/20 text-red-300 px-2 py-0.5 rounded">The Internet</span>
+            {/* 3. How It Works */}
+            <ConceptHighlight title="How It Works" color="blue" icon={Info}>
+                <p className="mb-4">
+                    Let's take our hex number <code className="font-mono">1A 2B 3C 4D</code>.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-black/20 p-4 rounded-xl border border-red-500/20">
+                        <div className="flex justify-between items-center mb-2">
+                            <strong className="text-red-400">Big-Endian (BE)</strong>
+                            <span className="text-xs bg-red-500/20 text-red-300 px-2 py-0.5 rounded">The Internet</span>
+                        </div>
+                        <p className="text-sm text-gray-400 mb-4">
+                            Stores the <strong>Most Significant Byte</strong> at the lowest address.
+                            It reads "naturally" left-to-right.
+                        </p>
+                        <div className="font-mono text-center space-y-1 text-sm bg-black/40 p-2 rounded">
+                            <div className="flex justify-between px-2 text-gray-500 text-xs"><span>Addr</span><span>Value</span></div>
+                            <div className="flex justify-between px-2"><span>00</span><span className="text-red-400 font-bold">1A (MSB)</span></div>
+                            <div className="flex justify-between px-2"><span>01</span><span>2B</span></div>
+                            <div className="flex justify-between px-2"><span>02</span><span>3C</span></div>
+                            <div className="flex justify-between px-2"><span>03</span><span className="text-green-400">4D</span></div>
+                        </div>
                     </div>
-                    <p className="text-sm text-gray-400 mb-4">
-                        Stores the <strong>Most Significant Byte</strong> at the lowest address.
-                        It reads "naturally" left-to-right.
-                    </p>
-                    <div className="font-mono text-center space-y-1 text-sm bg-black/40 p-2 rounded">
-                        <div className="flex justify-between px-2 text-gray-500 text-xs"><span>Addr</span><span>Value</span></div>
-                        <div className="flex justify-between px-2"><span>00</span><span className="text-red-400 font-bold">1A (MSB)</span></div>
-                        <div className="flex justify-between px-2"><span>01</span><span>2B</span></div>
-                        <div className="flex justify-between px-2"><span>02</span><span>3C</span></div>
-                        <div className="flex justify-between px-2"><span>03</span><span className="text-green-400">4D</span></div>
+
+                    <div className="bg-black/20 p-4 rounded-xl border border-green-500/20">
+                        <div className="flex justify-between items-center mb-2">
+                            <strong className="text-green-400">Little-Endian (LE)</strong>
+                            <span className="text-xs bg-green-500/20 text-green-300 px-2 py-0.5 rounded">x86 Integers</span>
+                        </div>
+                        <p className="text-sm text-gray-400 mb-4">
+                            Stores the <strong>Least Significant Byte</strong> at the lowest address.
+                            Optimized for CPU math circuitry.
+                        </p>
+                        <div className="font-mono text-center space-y-1 text-sm bg-black/40 p-2 rounded">
+                            <div className="flex justify-between px-2 text-gray-500 text-xs"><span>Addr</span><span>Value</span></div>
+                            <div className="flex justify-between px-2"><span>00</span><span className="text-green-400 font-bold">4D (LSB)</span></div>
+                            <div className="flex justify-between px-2"><span>01</span><span>3C</span></div>
+                            <div className="flex justify-between px-2"><span>02</span><span>2B</span></div>
+                            <div className="flex justify-between px-2"><span>03</span><span className="text-red-400">1A</span></div>
+                        </div>
                     </div>
                 </div>
+            </ConceptHighlight>
 
-                <div className="bg-white/5 p-4 rounded-xl border border-white/10">
-                    <div className="flex justify-between items-center mb-2">
-                        <strong className="text-green-400">Little-Endian (LE)</strong>
-                        <span className="text-xs bg-green-500/20 text-green-300 px-2 py-0.5 rounded">x86 Integers</span>
-                    </div>
-                    <p className="text-sm text-gray-400 mb-4">
-                        Stores the <strong>Least Significant Byte</strong> at the lowest address.
-                        Optimized for CPU math circuitry.
-                    </p>
-                    <div className="font-mono text-center space-y-1 text-sm bg-black/40 p-2 rounded">
-                        <div className="flex justify-between px-2 text-gray-500 text-xs"><span>Addr</span><span>Value</span></div>
-                        <div className="flex justify-between px-2"><span>00</span><span className="text-green-400 font-bold">4D (LSB)</span></div>
-                        <div className="flex justify-between px-2"><span>01</span><span>3C</span></div>
-                        <div className="flex justify-between px-2"><span>02</span><span>2B</span></div>
-                        <div className="flex justify-between px-2"><span>03</span><span className="text-red-400">1A</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <h3>Why does this matter?</h3>
-            <p>
-                If a Little-Endian computer (like your laptop) sends a file to a Big-Endian server (the web),
-                and they don't agree on the format, the number <code className="font-mono">1</code> might be read as <code className="font-mono">16,777,216</code>!
-                Programmers constantly have to "swap bytes" when reading network data or binary files.
-            </p>
-
-            <div className="mt-8">
-                <h3 className="text-xl font-bold text-white mb-4">Try It Yourself</h3>
-                <p className="mb-6">
+            {/* 5. Interactive Trigger */}
+            <InteractiveBox title="Try It Yourself" icon={Zap}>
+                <p className="text-gray-300 mb-4">
                     See how a single 32-bit integer gets scattered into memory based on the Endianness rule.
                 </p>
                 <InteractiveTrigger
                     onClick={() => setIsInteractiveOpen(true)}
                 />
-            </div>
-        </>
+            </InteractiveBox>
+
+            {/* 4. Whys This Matter */}
+            <ConceptHighlight title="Why Does This Matter?" color="green" icon={ArrowDownUp}>
+                <p>
+                    If a Little-Endian computer (like your laptop) sends a file to a Big-Endian server (the web),
+                    and they don't agree on the format, the number <InlineHighlight color="purple">1</InlineHighlight> might be read as <InlineHighlight color="red">16,777,216</InlineHighlight>!
+                    Programmers constantly have to "swap bytes" when reading network data or binary files.
+                </p>
+            </ConceptHighlight>
+        </div>
     );
 
     // -------------------------------------------------------------------------

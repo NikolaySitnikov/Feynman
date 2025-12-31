@@ -1,7 +1,9 @@
 import { useState, useMemo } from 'react';
 import { ConceptContainer } from '../components/common/ConceptContainer';
 import { InteractiveTrigger } from '../components/common/InteractiveTrigger';
-import { Hash, Eye, Pencil, Play, AlertCircle } from 'lucide-react';
+import { Hash, Eye, Pencil, Play, AlertCircle, Terminal, FileCode } from 'lucide-react';
+import { ConceptHighlight } from '../components/common/ConceptHighlight';
+import { InlineHighlight } from '../components/common/InlineHighlight';
 
 export function Octal({ hierarchy, ...props }: any) {
     const [isVisualizerOpen, setIsVisualizerOpen] = useState(false);
@@ -42,7 +44,7 @@ export function Octal({ hierarchy, ...props }: any) {
         <div className="space-y-6">
             <div className="prose prose-invert">
                 <p className="text-xl text-blue-100 leading-relaxed">
-                    Imagine you're trying to read a long binary number like <code className="text-purple-400 font-mono">111101101</code>.
+                    Imagine you're trying to read a long binary number like <InlineHighlight color="purple">111101101</InlineHighlight>.
                     It's a blurry mess of ones and zeros, right?
                 </p>
                 <p className="text-gray-300">
@@ -51,18 +53,14 @@ export function Octal({ hierarchy, ...props }: any) {
                 </p>
             </div>
 
-            <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                    <Hash className="w-5 h-5 text-orange-400" />
-                    The Magic of 3 Bits
-                </h3>
+            <ConceptHighlight title="The Magic of 3 Bits" color="amber" icon={Hash}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <p className="text-sm text-gray-400 mb-2">Maximum value of 3 bits:</p>
                         <div className="font-mono text-lg flex items-center gap-2">
                             <span className="text-purple-400">111</span>
                             <span>=</span>
-                            <span className="text-orange-400">7</span>
+                            <span className="text-amber-400">7</span>
                         </div>
                         <p className="text-xs text-gray-500 mt-1">
                             (4 + 2 + 1 = 7)
@@ -71,28 +69,28 @@ export function Octal({ hierarchy, ...props }: any) {
                     <div>
                         <p className="text-sm text-gray-400 mb-2">So, one octal digit (0-7):</p>
                         <div className="text-lg text-white">
-                            Perfectly represents <span className="font-bold text-orange-400">3 bits</span>.
+                            Perfectly represents <span className="font-bold text-amber-400">3 bits</span>.
                         </div>
                     </div>
                 </div>
-            </div>
+            </ConceptHighlight>
 
-            <div className="prose prose-invert">
-                <h3 className="text-xl font-bold text-white mt-8">Why does this satisfy us?</h3>
-                <p className="text-gray-300">
-                    Because we can "chunk" data. Instead of saying <span className="text-purple-400 font-mono">111 101 101</span>,
-                    we say <span className="text-orange-400 font-bold font-mono">755</span>. It's the same data, just compressed for humans.
+            <ConceptHighlight title="Why does this satisfy us?" color="green" icon={FileCode}>
+                <p>
+                    Because we can "chunk" data. Instead of saying <InlineHighlight color="purple">111 101 101</InlineHighlight>,
+                    we say <InlineHighlight color="amber">755</InlineHighlight>. It's the same data, just compressed for humans.
                 </p>
+            </ConceptHighlight>
 
-                <h3 className="text-xl font-bold text-white mt-8">The Killer App: Unix Permissions</h3>
-                <p className="text-gray-300">
+            <ConceptHighlight title="The Killer App: Unix Permissions" color="purple" icon={Terminal}>
+                <p>
                     The biggest place you'll see Octal today is in file permissions on Linux/Mac/Unix servers.
-                    Every file has three groups of users: <strong>Owner</strong>, <strong>Group</strong>, and <strong>Public</strong>.
+                    Every file has three groups of users: <strong className="text-white">Owner</strong>, <strong className="text-white">Group</strong>, and <strong className="text-white">Public</strong>.
                 </p>
-                <p className="text-gray-300">
+                <p className="mt-2">
                     Each group gets 3 bits of permission: <strong>Read (4)</strong>, <strong>Write (2)</strong>, and <strong>Execute (1)</strong>.
                 </p>
-            </div>
+            </ConceptHighlight>
 
             <div className="my-8">
                 <InteractiveTrigger
@@ -100,16 +98,14 @@ export function Octal({ hierarchy, ...props }: any) {
                 />
             </div>
 
-            <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-blue-400 mt-0.5 shrink-0" />
+            <ConceptHighlight title="A 'Confusing' Detail" color="blue" icon={AlertCircle}>
                 <div className="space-y-1">
-                    <h4 className="text-blue-400 font-bold text-sm">A "Confusing" Detail</h4>
-                    <p className="text-sm text-blue-200/80">
+                    <p>
                         Why is Octal "Base-8" if it goes 0-7? Because that's 8 total digits! just like Decimal (Base-10) goes 0-9.
                         It resets at 8 (becoming 10 in octal).
                     </p>
                 </div>
-            </div>
+            </ConceptHighlight>
         </div>
     );
 

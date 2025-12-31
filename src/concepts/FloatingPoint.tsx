@@ -4,6 +4,9 @@ import { InteractiveTrigger } from '../components/common/InteractiveTrigger';
 import { BitGroup } from '../components/common/BitGroup';
 import { DataReadout } from '../components/common/DataReadout';
 import { Info, Calculator } from 'lucide-react';
+import { ConceptHighlight } from '../components/common/ConceptHighlight';
+import { InlineHighlight } from '../components/common/InlineHighlight';
+import { InteractiveBox } from '../components/common/InteractiveBox';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function FloatingPoint({ hierarchy, ...props }: any) {
@@ -109,67 +112,62 @@ export function FloatingPoint({ hierarchy, ...props }: any) {
     }, [bits]);
 
     const explanation = (
-        <div className="space-y-6 text-lg text-gray-300 leading-relaxed max-w-none">
-            <h3 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
-                <Calculator className="text-blue-400 w-8 h-8" />
-                The Scale of the Universe Problem
-            </h3>
+        <div className="space-y-6">
+            <ConceptHighlight title="The Scale of the Universe Problem" color="red" icon={Calculator}>
+                <p>
+                    Imagine you're a physicist. In the morning, you're calculating the distance between galaxies (<InlineHighlight color="purple">10^22 meters</InlineHighlight>).
+                    By lunch, you're measuring the width of an atom (<InlineHighlight color="purple">10^-10 meters</InlineHighlight>).
+                </p>
+                <p className="mt-4">
+                    A standard number system is like a fixed ruler. It's either great for counting apples (integers) or great for measuring galaxies, but not both.
+                    If you tried to measure an atom with a "galaxy ruler", it would just read "0". You need a ruler that <InlineHighlight color="blue">adapts</InlineHighlight>.
+                </p>
+            </ConceptHighlight>
 
-            <p>
-                Imagine you're a physicist. In the morning, you're calculating the distance between galaxies (<span className="text-purple-400 font-mono">10<sup>22</sup> meters</span>).
-                By lunch, you're measuring the width of an atom (<span className="text-purple-400 font-mono">10<sup>-10</sup> meters</span>).
-            </p>
-
-            <p>
-                A standard number system is like a fixed ruler. It's either great for counting apples (integers) or great for measuring galaxies, but not both.
-                If you tried to measure an atom with a "galaxy ruler", it would just read "0". You need a ruler that <em>adapts</em>.
-            </p>
-
-            <div className="bg-blue-500/10 border-l-4 border-blue-500 p-6 my-6 rounded-r-lg">
-                <h4 className="text-blue-400 font-bold mb-2">The "Aha!" Moment</h4>
+            <ConceptHighlight title="The 'Aha!' Moment" color="blue" icon={Info}>
                 <p>
                     We don't need infinite precision everywhere. We just need to know <strong>where the decimal point is</strong>.
-                    This is "Floating Point" &mdash; we let the dot <em>float</em> to where the action is.
+                    This is "Floating Point" &mdash; we let the dot <InlineHighlight color="blue">float</InlineHighlight> to where the action is.
                 </p>
-            </div>
+            </ConceptHighlight>
 
-            <h3 className="text-xl font-bold text-white mt-8 mb-4">The Secret Formula</h3>
-            <p>
-                Computer engineers created a clever way to pack all this into just 32 bits using a strict recipe (IEEE 754):
-            </p>
-
-            <div className="font-mono text-center md:text-left bg-black/30 p-4 rounded-xl border border-white/5 my-4 overflow-x-auto">
-                <p className="text-lg md:text-xl mb-2 whitespace-nowrap">
-                    <span className="text-gray-400">Value = </span>
-                    <span className="text-red-400">(-1)<sup>S</sup></span>
-                    <span className="text-gray-400"> × </span>
-                    <span className="text-blue-400">1.Mantissa</span>
-                    <span className="text-gray-400"> × </span>
-                    <span className="text-green-400">2<sup>(Exponent - 127)</sup></span>
+            <ConceptHighlight title="The Secret Formula" color="purple" icon={Calculator}>
+                <p>
+                    Computer engineers created a clever way to pack all this into just 32 bits using a strict recipe (IEEE 754):
                 </p>
-            </div>
 
-            <ul className="space-y-4 marker:text-gray-500 list-disc pl-4">
-                <li>
-                    <strong className="text-red-400">Sign (S):</strong> Is it positive or negative? Simple.
-                </li>
-                <li>
-                    <strong className="text-green-400">Exponent:</strong> The "Magnifier". It slides the decimal point left or right. We subtract 127 so we can have tiny numbers (negative powers) and huge numbers (positive powers).
-                </li>
-                <li>
-                    <strong className="text-blue-400">Mantissa:</strong> The "Precision". These are the actual significant digits. Because binary numbers in scientific notation always start with "1.", we get that "1" for free and don't even store it!
-                </li>
-            </ul>
+                <div className="font-mono text-center md:text-left bg-black/30 p-4 rounded-xl border border-white/5 my-4 overflow-x-auto">
+                    <p className="text-lg md:text-xl mb-2 whitespace-nowrap">
+                        <span className="text-gray-400">Value = </span>
+                        <span className="text-red-400">(-1)<sup>S</sup></span>
+                        <span className="text-gray-400"> × </span>
+                        <span className="text-blue-400">1.Mantissa</span>
+                        <span className="text-gray-400"> × </span>
+                        <span className="text-green-400">2<sup>(Exponent - 127)</sup></span>
+                    </p>
+                </div>
 
-            <div className="mt-8">
-                <h4 className="text-white font-semibold mb-2">Try It Yourself</h4>
-                <p className="mb-4">
+                <ul className="space-y-4 marker:text-gray-500 list-disc pl-4 text-gray-300">
+                    <li>
+                        <strong className="text-red-400">Sign (S):</strong> Is it positive or negative? Simple.
+                    </li>
+                    <li>
+                        <strong className="text-green-400">Exponent:</strong> The "Magnifier". It slides the decimal point left or right. We subtract 127 so we can have tiny numbers (negative powers) and huge numbers (positive powers).
+                    </li>
+                    <li>
+                        <strong className="text-blue-400">Mantissa:</strong> The "Precision". These are the actual significant digits. Because binary numbers in scientific notation always start with "1.", we get that "1" for free and don't even store it!
+                    </li>
+                </ul>
+            </ConceptHighlight>
+
+            <InteractiveBox title="Try It Yourself" icon={Calculator}>
+                <p className="text-gray-300 mb-4">
                     Don't just take my word for it. Flip the bits below and watch how the formula updates in real-time.
                 </p>
                 <InteractiveTrigger
                     onClick={() => setIsInteractiveOpen(true)}
                 />
-            </div>
+            </InteractiveBox>
         </div>
     );
 

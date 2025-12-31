@@ -1,99 +1,88 @@
 import React, { useState } from 'react';
 import { ConceptContainer } from '../components/common/ConceptContainer';
+import { ConceptHighlight } from '../components/common/ConceptHighlight';
+import { InlineHighlight } from '../components/common/InlineHighlight';
+import { InteractiveBox } from '../components/common/InteractiveBox';
 import { InteractiveTrigger } from '../components/common/InteractiveTrigger';
+import { Palette, Wrench, AlertTriangle, Zap, Gamepad2 } from 'lucide-react';
 import BitwiseVisualizer from './components/BitwiseVisualizer';
 
 export function BitwiseOperations(props: any) {
     const [isInteractiveOpen, setIsInteractiveOpen] = useState(false);
 
     const explanation = (
-        <>
+        <div className="space-y-6">
             {/* 1. The Problem */}
-            <div className="mb-12">
-                <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm font-mono">01</span>
-                    The Problem
-                </h2>
+            <ConceptHighlight title="The Problem: Surgical Precision" color="red" icon={AlertTriangle}>
                 <p>
-                    Imagine you're controlling a spaceship. It doesn't have one big "DO EVERYTHING" button. It has thousands of tiny switches: engines on/off, shields up/down, oxygen flow, gravity adjusters.
+                    Imagine you're controlling a spaceship. It doesn't have one big "DO EVERYTHING" button. It has thousands of tiny switches: engines on/off, shields up/down, oxygen flow.
                 </p>
                 <p className="mt-4">
-                    In a computer, we often pack these "switches" into a single chunk of memory to save space. A single 8-bit byte can hold 8 different True/False flags.
-                </p>
-                <p className="mt-4 font-bold text-white">
-                    But here's the hard part: How do you flip <em>just the 3rd switch</em> without touching the others?
+                    In a computer, we pack these "switches" into a single byte to save space. A single 8-bit byte can hold 8 different True/False flags.
                 </p>
                 <p className="mt-4">
-                    If you just write a number like <code className="text-purple-300">5</code> (binary 00000101) to that byte, you might accidentally turn off the engines while turning on the lights! You need a way to perform <strong>surgical precision</strong> on bits—changing only the ones you want while leaving the rest perfectly safe.
+                    But here's the hard part: <InlineHighlight color="red">How do you flip just the 3rd switch without touching the others?</InlineHighlight>
                 </p>
-            </div>
+                <p className="mt-4">
+                    If you just write a number like <InlineHighlight color="purple">5</InlineHighlight> to that byte, you might accidentally turn off the engines while turning on the lights! You need a way to change only specific bits while leaving the rest safe.
+                </p>
+            </ConceptHighlight>
 
             {/* 2. The Analogy */}
-            <div className="mb-12">
-                <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-lg">🎨</span>
-                    The Solution: Digital Stencils
-                </h2>
-                <div className="p-6 bg-white/5 rounded-2xl border border-white/5 mb-6">
-                    <h3 className="text-lg font-bold text-purple-300 mb-2">Think of spray painting using a Stencil.</h3>
-                    <p>
-                        When you want to paint a specific shape on a wall, you don't try to freehand it perfectly. You cover the wall with a <strong>mask</strong> (a piece of cardboard with a hole in it).
-                    </p>
-                    <ul className="list-disc pl-5 space-y-2 mt-4 text-gray-300">
-                        <li>
-                            <strong className="text-white">AND Operations</strong> are like using a stencil to <em>block everything except</em> what matches. "Keep these bits, ignore the rest."
-                        </li>
-                        <li>
-                            <strong className="text-white">OR Operations</strong> are like adding paint. "Make sure these spots are colored, regardless of what was there before."
-                        </li>
-                        <li>
-                            <strong className="text-white">XOR (Exclusive OR)</strong> is the weird one—it's like a magical toggle switch. "If it's painted, clear it. If it's clear, paint it."
-                        </li>
-                    </ul>
-                </div>
-            </div>
+            <ConceptHighlight title="The Analogy: Digital Stencils" color="purple" icon={Palette}>
+                <p className="mb-4">
+                    Think of bitwise operations like <strong>spray painting through a stencil</strong>. When you want to paint a specific shape, you cover the wall with a mask (cardboard with a hole).
+                </p>
+                <ul className="list-disc pl-5 space-y-2 text-gray-300">
+                    <li>
+                        <strong className="text-blue-400">AND</strong> is like blocking everything <em>except</em> what matches the hole. "Keep these, ignore the rest."
+                    </li>
+                    <li>
+                        <strong className="text-green-400">OR</strong> is like adding paint. "Make sure these spots are colored, regardless of what was there before."
+                    </li>
+                    <li>
+                        <strong className="text-amber-400">XOR</strong> is the weird one—a magical toggle. "If it's painted, clear it. If it's clear, paint it."
+                    </li>
+                </ul>
+            </ConceptHighlight>
 
             {/* 3. The Core Concept */}
-            <div className="mb-12">
-                <h2 className="text-2xl font-bold text-white mb-4">The Toolkit</h2>
+            <ConceptHighlight title="The Toolkit" color="blue" icon={Wrench}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 bg-blue-500/5 rounded-xl border border-blue-500/10">
+                    <div className="p-4 bg-black/20 rounded-xl border border-blue-500/20">
                         <div className="font-mono font-bold text-blue-400 mb-2">A & B (AND)</div>
-                        <p className="text-sm">True ONLY if both are true. Used to <strong>extract</strong> or check specific bits.</p>
+                        <p className="text-sm text-gray-400">True ONLY if both are true. Used to <strong>extract</strong> bits.</p>
                     </div>
-                    <div className="p-4 bg-green-500/5 rounded-xl border border-green-500/10">
+                    <div className="p-4 bg-black/20 rounded-xl border border-green-500/20">
                         <div className="font-mono font-bold text-green-400 mb-2">A | B (OR)</div>
-                        <p className="text-sm">True if EITHER is true. Used to <strong>set</strong> or turn on specific bits.</p>
+                        <p className="text-sm text-gray-400">True if EITHER is true. Used to <strong>set</strong> bits.</p>
                     </div>
-                    <div className="p-4 bg-amber-500/5 rounded-xl border border-amber-500/10">
+                    <div className="p-4 bg-black/20 rounded-xl border border-amber-500/20">
                         <div className="font-mono font-bold text-amber-400 mb-2">A ^ B (XOR)</div>
-                        <p className="text-sm">True if acts are different. Used to <strong>toggle</strong> bits.</p>
+                        <p className="text-sm text-gray-400">True if different. Used to <strong>toggle</strong> bits.</p>
                     </div>
-                    <div className="p-4 bg-red-500/5 rounded-xl border border-red-500/10">
+                    <div className="p-4 bg-black/20 rounded-xl border border-red-500/20">
                         <div className="font-mono font-bold text-red-400 mb-2">~A (NOT)</div>
-                        <p className="text-sm">Flips every single bit. 1 becomes 0, 0 becomes 1.</p>
+                        <p className="text-sm text-gray-400">Flips every bit. 1 becomes 0.</p>
                     </div>
                 </div>
-            </div>
+            </ConceptHighlight>
 
             {/* 4. Interactive Trigger */}
-            <div className="my-12">
-                <h3 className="text-xl font-bold text-white mb-4">Try It Yourself</h3>
-                <p className="mb-6">
+            <InteractiveBox title="Try It Yourself" icon={Zap}>
+                <p className="mb-4 text-gray-300">
                     We've built a logic laboratory for you. You can act as the CPU, combining binary rows with different operations.
-                    Try to predict the result before you click the operation button!
                 </p>
                 <InteractiveTrigger onClick={() => setIsInteractiveOpen(true)} />
-            </div>
+            </InteractiveBox>
 
             {/* 5. Why It Matters */}
-            <div>
-                <h2 className="text-2xl font-bold text-white mb-4">Why This Matters</h2>
+            <ConceptHighlight title="Why This Matters" color="green" icon={Gamepad2}>
                 <p>
-                    Every time you change a permission on a file (<code>chmod 755</code>), modify a pixel in Photoshop (combining RGB channels), or play a video game (where collision flags are packed into bytes), you are using bitwise operations. They are the fundamental tools for manipulating the smallest units of data efficiently.
+                    Every time you change a permission on a file (<code>chmod 755</code>), modify a pixel in Photoshop, or play a video game (where collision flags are packed into bytes), you are using bitwise operations. They are the fundamental tools for efficient data manipulation.
                 </p>
-            </div>
-        </>
+            </ConceptHighlight>
+        </div>
     );
 
     return (
