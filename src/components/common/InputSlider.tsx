@@ -37,7 +37,9 @@ export function InputSlider({
             )}
 
             {/* Control */}
-            <div className={`
+            <div
+                onPointerDown={(e) => e.stopPropagation()}
+                className={`
                 flex items-center gap-3 bg-white/5 px-4 h-11 rounded-full border border-white/10 transition-colors
                 ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:bg-white/10 hover:border-white/20'}
             `}>

@@ -10,7 +10,7 @@ export const CHAPTERS = [
                 title: "1.1 Binary & Hardware Basics",
                 items: [
                     { icon: Binary, label: "Bit", id: "bit" },
-                    { icon: Box, label: "Byte", id: "byte" },
+                    { icon: Box, label: "Byte", id: "byte", prerequisites: ['bit'] },
                     { icon: Calculator, label: "Binary Numbers", id: "binary-numbers" },
                     { icon: Hash, label: "Hexadecimal", id: "hexadecimal", prerequisites: ['binary-numbers'] },
                     { icon: Octagon, label: "Octal", id: "octal", prerequisites: ['binary-numbers'] },

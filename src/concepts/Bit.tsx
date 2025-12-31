@@ -65,19 +65,18 @@ export function Bit(props: any) {
                     But what if we add a second switch?
                 </p>
 
-                <div className="my-8 space-y-4">
+                <div className="my-8 space-y-6">
+                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <MousePointerClick className="w-5 h-5 text-purple-400" />
+                        Try It Yourself
+                    </h3>
+
                     <InteractiveTrigger onClick={() => setIsInteractive(true)} />
 
-                    <div className="space-y-2">
-                        <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                            <MousePointerClick className="w-5 h-5 text-purple-400" />
-                            Try It Yourself
-                        </h3>
-                        <p className="text-sm text-gray-400">
-                            In the visualization, toggle the switches. Watch how the <strong>Decimal Value</strong> changes instantly.
-                            Can you create the number {patternCount - 1}?
-                        </p>
-                    </div>
+                    <p className="text-sm text-gray-400">
+                        In the visualization, toggle the switches. Watch how the <strong>Decimal Value</strong> changes instantly.
+                        Can you create the number {patternCount - 1}?
+                    </p>
                 </div>
             </section>
 
