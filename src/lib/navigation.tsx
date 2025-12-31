@@ -32,6 +32,7 @@ export const CHAPTERS = [
                     { icon: Layers, label: "Hardware Threads", id: "hardware-threads", prerequisites: ['cpu-cores'] },
                     { icon: Timer, label: "Clock Speed", id: "clock-speed", prerequisites: ['cpu'] },
                     { icon: MemoryStick, label: "RAM", id: "ram" },
+                    { icon: Layers, label: "CPU Cache", id: "cpu-cache", prerequisites: ['cpu', 'ram'] },
                     { icon: HardDrive, label: "Storage", id: "storage" },
                     { icon: MotherboardIcon, label: "Motherboard", id: "motherboard", prerequisites: ['cpu', 'ram'] }
                 ]
