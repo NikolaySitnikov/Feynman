@@ -1,4 +1,4 @@
-import { Binary, Box, Calculator, Hash, Octagon, ArrowRightLeft, Waves, Zap, Shield, ArrowDownUp, Maximize, Cpu, MemoryStick, HardDrive, Timer } from 'lucide-react';
+import { Binary, Box, Calculator, Hash, Octagon, ArrowRightLeft, Waves, Zap, Shield, ArrowDownUp, Maximize, Cpu, MemoryStick, HardDrive, Timer, Grid } from 'lucide-react';
 import { MotherboardIcon } from '../components/common/MotherboardIcon';
 
 export const CHAPTERS = [
@@ -28,6 +28,7 @@ export const CHAPTERS = [
                 title: "1.2 Computer Architecture",
                 items: [
                     { icon: Cpu, label: "CPU", id: "cpu" },
+                    { icon: Grid, label: "CPU Cores", id: "cpu-cores", prerequisites: ['cpu'] },
                     { icon: Timer, label: "Clock Speed", id: "clock-speed", prerequisites: ['cpu'] },
                     { icon: MemoryStick, label: "RAM", id: "ram" },
                     { icon: HardDrive, label: "Storage", id: "storage" },
