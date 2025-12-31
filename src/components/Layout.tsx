@@ -329,48 +329,51 @@ export function Layout({ children, onSelectConcept, activeConcept }: LayoutProps
                     </div>
                 </aside>
 
-                {/* Main Content */}
-                <main
-                    className="flex-1 overflow-y-auto scroll-smooth"
-                    style={{ scrollbarGutter: 'stable' }}
-                >
-                    {children}
-                </main>
-            </div>
-            {/* Persistent Footer */}
-            {(prevConcept || nextConcept) && !isMobileMenuOpen && (
-                <div className="fixed bottom-0 left-0 right-0 z-30 bg-[#0a0a0a]/90 backdrop-blur-xl border-t border-white/10">
-                    <div className="max-w-5xl mx-auto w-full px-6 md:px-12 py-4 flex justify-between items-center">
-                        {prevConcept ? (
-                            <button
-                                onClick={() => onSelectConcept(prevConcept.id)}
-                                className="group flex flex-col items-start gap-1 p-2 rounded-xl hover:bg-white/5 transition-colors text-left"
-                            >
-                                <span className="text-xs text-gray-500 uppercase tracking-wider flex items-center gap-1 group-hover:text-gray-400">
-                                    <ChevronRight className="w-3 h-3 rotate-180 transition-transform group-hover:-translate-x-1" /> Previous
-                                </span>
-                                <span className="text-lg font-bold text-gray-300 group-hover:text-white transition-colors">
-                                    {prevConcept.label}
-                                </span>
-                            </button>
-                        ) : <div />}
+                {/* Main Content Wrapper */}
+                <div className="flex-1 relative flex flex-col min-w-0 overflow-hidden">
+                    <main
+                        className="flex-1 overflow-y-auto scroll-smooth"
+                        style={{ scrollbarGutter: 'stable' }}
+                    >
+                        {children}
+                    </main>
 
-                        {nextConcept ? (
-                            <button
-                                onClick={() => onSelectConcept(nextConcept.id)}
-                                className="group flex flex-col items-end gap-1 p-2 rounded-xl hover:bg-white/5 transition-colors text-right"
-                            >
-                                <span className="text-xs text-gray-500 uppercase tracking-wider flex items-center gap-1 group-hover:text-gray-400">
-                                    Next <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
-                                </span>
-                                <span className="text-lg font-bold text-gray-300 group-hover:text-white transition-colors">
-                                    {nextConcept.label}
-                                </span>
-                            </button>
-                        ) : <div />}
-                    </div>
+                    {/* Persistent Footer */}
+                    {(prevConcept || nextConcept) && !isMobileMenuOpen && (
+                        <div className="absolute bottom-0 left-0 right-0 z-30 bg-[#0a0a0a]/90 backdrop-blur-xl border-t border-white/10">
+                            <div className="max-w-5xl mx-auto w-full px-6 md:px-12 py-4 flex justify-between items-center">
+                                {prevConcept ? (
+                                    <button
+                                        onClick={() => onSelectConcept(prevConcept.id)}
+                                        className="group flex flex-col items-start gap-1 p-2 rounded-xl hover:bg-white/5 transition-colors text-left"
+                                    >
+                                        <span className="text-xs text-gray-500 uppercase tracking-wider flex items-center gap-1 group-hover:text-gray-400">
+                                            <ChevronRight className="w-3 h-3 rotate-180 transition-transform group-hover:-translate-x-1" /> Previous
+                                        </span>
+                                        <span className="text-lg font-bold text-gray-300 group-hover:text-white transition-colors">
+                                            {prevConcept.label}
+                                        </span>
+                                    </button>
+                                ) : <div />}
+
+                                {nextConcept ? (
+                                    <button
+                                        onClick={() => onSelectConcept(nextConcept.id)}
+                                        className="group flex flex-col items-end gap-1 p-2 rounded-xl hover:bg-white/5 transition-colors text-right"
+                                    >
+                                        <span className="text-xs text-gray-500 uppercase tracking-wider flex items-center gap-1 group-hover:text-gray-400">
+                                            Next <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
+                                        </span>
+                                        <span className="text-lg font-bold text-gray-300 group-hover:text-white transition-colors">
+                                            {nextConcept.label}
+                                        </span>
+                                    </button>
+                                ) : <div />}
+                            </div>
+                        </div>
+                    )}
                 </div>
-            )}
+            </div>
         </div>
     );
 }
