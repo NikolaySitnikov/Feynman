@@ -1,4 +1,5 @@
 import { Binary, Box, Calculator, Hash, Octagon, ArrowRightLeft, Waves, Zap, Shield, ArrowDownUp, Maximize, Cpu, MemoryStick, HardDrive } from 'lucide-react';
+import { MotherboardIcon } from '../components/common/MotherboardIcon';
 
 export const CHAPTERS = [
     {
@@ -28,7 +29,8 @@ export const CHAPTERS = [
                 items: [
                     { icon: Cpu, label: "CPU", id: "cpu" },
                     { icon: MemoryStick, label: "RAM", id: "ram" },
-                    { icon: HardDrive, label: "Storage", id: "storage" }
+                    { icon: HardDrive, label: "Storage", id: "storage" },
+                    { icon: MotherboardIcon, label: "Motherboard", id: "motherboard", prerequisites: ['cpu', 'ram'] }
                 ]
             }
         ]
