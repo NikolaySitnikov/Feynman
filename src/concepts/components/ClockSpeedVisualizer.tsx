@@ -116,7 +116,7 @@ export default function ClockSpeedVisualizer() {
                 <div className="absolute inset-0 bg-grid-pattern opacity-[0.03]" />
 
                 {/* The Metronome / Clock Signal */}
-                <div className="absolute top-8 left-1/2 -translate-x-1/2 flex flex-col items-center">
+                <div className="absolute top-4 left-1/2 -translate-x-1/2 flex flex-col items-center">
                     <div className="mb-2 text-xs text-slate-500 uppercase tracking-widest">Clock Signal</div>
                     <motion.div
                         animate={{
@@ -188,7 +188,7 @@ export default function ClockSpeedVisualizer() {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="absolute inset-0 bg-red-500/10 z-0 pointer-events-none flex items-center justify-center"
+                            className="absolute inset-0 bg-red-500/10 z-50 pointer-events-none flex items-center justify-center"
                         >
                             <div className="bg-black/80 backdrop-blur-md border border-red-500/50 p-6 rounded-xl text-red-400 flex flex-col items-center">
                                 <AlertTriangle className="w-12 h-12 mb-2 animate-bounce" />
@@ -226,7 +226,7 @@ export default function ClockSpeedVisualizer() {
                                 <Gauge className="w-4 h-4" /> Clock Frequency
                             </span>
                             <span className={isOverclocked ? "text-red-400 font-bold" : "text-blue-400 font-bold"}>
-                                {clockSpeed < 9 ? 'Normal' : 'OVERCLOCKED'}
+                                {clockSpeed <= 8 ? 'Normal' : 'OVERCLOCKED'}
                             </span>
                         </div>
                         <input
