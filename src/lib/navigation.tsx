@@ -1,4 +1,4 @@
-import { Binary, Box, Calculator, Hash, Octagon, ArrowRightLeft, Waves, Zap, Shield, ArrowDownUp, Maximize, Cpu, MemoryStick, HardDrive, Timer, Grid, Layers, BookOpen } from 'lucide-react';
+import { Binary, Box, Calculator, Hash, Octagon, ArrowRightLeft, Waves, Zap, Shield, ArrowDownUp, Maximize, Cpu, MemoryStick, HardDrive, Timer, Grid, Layers, BookOpen, ScanLine, ClipboardList } from 'lucide-react';
 import { MotherboardIcon } from '../components/common/MotherboardIcon';
 
 export const CHAPTERS = [
@@ -28,11 +28,13 @@ export const CHAPTERS = [
                 title: "1.2 Computer Architecture",
                 items: [
                     { icon: Cpu, label: "CPU", id: "cpu" },
+                    { icon: ClipboardList, label: "Registers", id: "registers", prerequisites: ['cpu'] },
                     { icon: Grid, label: "CPU Cores", id: "cpu-cores", prerequisites: ['cpu'] },
                     { icon: Layers, label: "Hardware Threads", id: "hardware-threads", prerequisites: ['cpu-cores'] },
                     { icon: Timer, label: "Clock Speed", id: "clock-speed", prerequisites: ['cpu'] },
                     { icon: MemoryStick, label: "RAM", id: "ram" },
                     { icon: BookOpen, label: "CPU Cache", id: "cpu-cache", prerequisites: ['cpu', 'ram'] },
+                    { icon: ScanLine, label: "Cache Line", id: "cache-line", prerequisites: ['cpu-cache'] },
                     { icon: HardDrive, label: "Storage", id: "storage" },
                     { icon: MotherboardIcon, label: "Motherboard", id: "motherboard", prerequisites: ['cpu', 'ram'] }
                 ]
